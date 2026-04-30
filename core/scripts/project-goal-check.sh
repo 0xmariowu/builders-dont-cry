@@ -31,7 +31,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 plan = Path(sys.argv[2]).resolve()
-goal = root / "BDC_GOAL.md"
+goal = root / "PROJECT_GOAL.md"
 
 if not goal.exists():
     print("project-goal-check: skipped")
@@ -56,7 +56,7 @@ for line in out_of_scope_section.splitlines():
         conflicts.append(item)
 
 if conflicts:
-    print("project-goal-check: plan conflicts with BDC_GOAL.md out-of-scope items", file=sys.stderr)
+    print("project-goal-check: plan conflicts with PROJECT_GOAL.md out-of-scope items", file=sys.stderr)
     for item in conflicts:
         print(f"- {item}", file=sys.stderr)
     sys.exit(1)

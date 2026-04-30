@@ -1,6 +1,6 @@
 # Plan Management Standards
 
-> Extracted from global CLAUDE.md. Loaded on demand, not injected into every session.
+Loaded on demand by BDC planning, execution, and review workflows.
 
 ## Plan Files
 
@@ -51,9 +51,9 @@ If `INDEX.md` contains duplicate rows for the same plan file, the **last row win
   workflows/              ← Lifecycle workflow files (loaded on demand)
 ```
 
-## Path & Git Tracking (X2 decision, 2026-04-26)
+## Path And Git Tracking
 
-**Background**: cross-model baseline (Haiku 4.5 + Opus 4.7) both showed skill description = 0/3 trigger rate. `/execute` (legacy name `/execute-plan` retired 2026-04-26) honors SKILL.md Step 7 atomic commit (code + plan flip in the same commit) for traceability / rollback / bisect. This requires plan files to be **git-tracked**, otherwise the flip stays in working tree alone with no audit trail.
+BDC execution can update a plan checkbox when a step passes. For the strongest audit trail, active plan files should be git-tracked in the same repository as the code they govern. If the plan file is local-only or ignored, execution must say so instead of claiming the commit contains the plan update.
 
 **Default**: `<project>/.bdc/plans/*.md` is git-tracked; `_archive/` subdirectory stays ignored.
 
@@ -74,9 +74,10 @@ plans/_archive/
 
 **Lifecycle**:
 
-1. Create plan file in `.bdc/plans/<owner>-<MMDD>-<topic>.md` — auto git-tracked
-2. Each step done → flip `- [ ]` → `- [x]` → **atomic commit** (code + plan flip in same commit, per `/execute` SKILL.md Step 7)
-3. Plan fully done OR abandoned → `mv` to `.bdc/plans/_archive/` (drops out of git tracking)
+1. Create plan file in `.bdc/plans/<project>-<MMDD>-<topic>.md`.
+2. Each completed step flips `- [ ]` to `- [x]`.
+3. When the plan file is tracked, commit the code change and checkbox flip together.
+4. When the plan is complete or abandoned, move it to `.bdc/plans/_archive/` if the project uses an archive.
 
 **Why `_archive/` stays ignored**: archived plans are reference material, not active history. Keeping them out of git history avoids churn — the plan's full life is in git up to the point it's archived; after that it's reference-only on disk.
 
@@ -84,9 +85,9 @@ plans/_archive/
 
 | Plan owner | Path | Reason |
 |---|---|---|
-| Project-level (modifies a specific `<projects-root>/X`) | `<projects-root>/X/.bdc/plans/` | Atomic commit = code (in that repo) + plan flip (in same repo) |
-| Harness (modifies `$BDC_HOME/`) | `$BDC_HOME/.bdc/plans/` | Same atomic property within $BDC_HOME/ |
-| Cross-project / global (no single owner) | `$BDC_HOME/.bdc/plans/` (use `cross-` / `global-` prefix) | No project repo owns it; $BDC_HOME is the harness home |
+| Project-level | `<repo>/.bdc/plans/` | Code and plan can be committed together |
+| Harness self-modification | `$BDC_HOME/.bdc/plans/` | Harness-owned work stays with the harness |
+| Cross-project / global | `$BDC_HOME/.bdc/plans/` with `cross-` or `global-` prefix | No single project repo owns it |
 
 **Existing-repo migration**: each repo needs a one-time `.gitignore` whitelist + initial import of active plans. Track rollout state in the project, not in this standard.
 
@@ -243,14 +244,14 @@ Rules:
 - {question}
 ```
 
-### Required field: `> Target root:` (v8 Bug 3)
+### Required field: `> Target root:`
 
 **Every plan MUST include a `> Target root: <absolute path>` line near the top, before the first `## ` heading.** This is the repo root where the plan's code changes will land. Examples:
 - `> Target root: <absolute target root>`
 - `> Target root: <harness root>` (for harness self-modification)
 - `> Target root: <absolute target root>`
 
-`/execute` reads this through the BDC step-packet runtime to scope step packets and Codex `-C` invocations. Path must be resolvable by `git -C <path> rev-parse --show-toplevel`.
+`/execute` reads this through the BDC step-packet runtime to scope step packets and executor working directories. Path must be resolvable by `git -C <path> rev-parse --show-toplevel`.
 
 **Parser rule**: only the first `> Target root:` line in the **plan-top region** (above the first `## ` heading) is recognized. Example rows inside `## ` sections are intentionally NOT picked up — this lets the file mention `> Target root:` in spec/example markdown without polluting parsing.
 

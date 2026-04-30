@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cp "$ROOT/core/templates/BDC_GOAL.md" "$tmp/BDC_GOAL.md"
-cat > "$tmp/BDC_GOAL.md" <<'GOAL'
-# BDC Goal
+cp "$ROOT/core/templates/PROJECT_GOAL.md" "$tmp/PROJECT_GOAL.md"
+cat > "$tmp/PROJECT_GOAL.md" <<'GOAL'
+# Project Goal
 
 ## Current Phase
 

@@ -55,7 +55,7 @@ Keep the response short. The default output is the brief in chat, not a file.
 | Rationalization | Response |
 |---|---|
 | "The idea is clear enough; go straight to plan." | Do not skip clarification when the user invoked `/idea`. Incident: `standards/skill-frontmatter.md` cites trigger misuse as a known skill failure mode; `/idea` exists to avoid scope assumptions before `/plan`. |
-| "I should write PROJECT_GOAL.md for the owner." | Do not edit it automatically. This is advisory from `standards/PROJECT_GOAL.md.template`: owner goals are owner-controlled. |
+| "I should write PROJECT_GOAL.md for the owner." | Do not edit it automatically. This is advisory from `core/templates/PROJECT_GOAL.md`: owner goals are owner-controlled. |
 
 ## Anti-patterns
 

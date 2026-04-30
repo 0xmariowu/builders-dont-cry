@@ -5,11 +5,15 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 required=(
   runtime/dispatcher.sh
+  runtime/claude-code-hook.sh
   runtime/maintenance-orchestrator.sh
   core/scripts/block-destructive.sh
   core/scripts/protect-files.sh
+  core/scripts/push-gate.sh
+  core/scripts/install-claude-hooks.sh
   core/scripts/completion-claim-guard.sh
   core/scripts/pr-events-flush.sh
+  core/scripts/pr-watch-auto-detect.sh
 )
 
 for rel in "${required[@]}"; do

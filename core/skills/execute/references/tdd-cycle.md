@@ -1,4 +1,4 @@
-# LFG TDD Cycle
+# Execute TDD Cycle
 
 > Attribution/copy policy: examples in this file are local harness examples inspired by public TDD skill patterns; do not paste third-party prose wholesale. Keep copied material short, credited, and rewritten in execute voice.
 
@@ -26,7 +26,7 @@ Every RED assertion must carry an `oracle_source`.
 Good assertion note:
 
 ```text
-oracle_source: bug report 2026-04-28, "bare S1 must fail because scope packet cannot map expected_files"
+oracle_source: bug report, "bare S1 must fail because scope packet cannot map expected_files"
 ```
 
 Bad assertion note:

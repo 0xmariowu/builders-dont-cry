@@ -1,79 +1,98 @@
-# /execute Progress Dashboard — full template + worked example
+# Execute Progress Dashboard
 
-> Reference for `core/skills/execute/SKILL.md § Per-Step Loop Step 3`. The main SKILL.md keeps a ≤10-line summary and points here for the full template.
+This reference defines the builder-facing progress surface used by `core/skills/execute/SKILL.md`.
 
-The progress dashboard has three required parts every step:
+The dashboard has three layers:
 
-- (a) **TodoList block** — Claude Code native primitive, rendered via `TaskCreate` / `TaskUpdate`
-- (b) **chat header line** — printed in chat above the TodoList
-- (c) **chat dispatch line** — printed in chat below the TodoList (the `▶` line)
+- task list or table
+- chat header
+- dispatch line
 
-The mechanism was empirically verified by screenshot test (2026-04-26). the builder is a monitor, not a developer; this dashboard tracks progress + outcome, not code internals.
+Hosts may render these differently. The behavior contract stays the same.
 
-## a) TodoList block — TaskCreate / TaskUpdate (Claude native)
+## Task List Or Table
 
-At `/execute` start, **immediately** TaskCreate one task per plan `- [ ]` step, in plan order. Format the `subject` field as **plain text only** — markdown is NOT rendered inside TodoList rows; literal `**`, backticks, `_`, etc. show as raw characters and look ugly. Subject template:
+At execution start, register every approved plan step in plan order.
 
-```
-<step id> <step description> — <Model>/<Role> · <duration> · <result> [⚠ <exception>]
-```
+Each row should contain:
 
-- `<step id>` = `S1` for flat plans; `F002 S3` for layered F+S plans.
-- `<Model>` = the **actual model that ran (or will run)** the step, **including version/tier**. Acceptable examples: `Codex GPT-5.5`, `Codex Spark`, `Opus 4.7 xhigh`, `Sonnet 4.6`, `Qwen3-Coder-Next local`. Forbidden: bare `Codex` / `Claude` / `Opus` / `Sonnet` without version/tier.
-- `<Role>` = plan's trailing `— <role>` tag (Coding / Chore / Docs / Orchestration / Review / Research / Batch).
-- `<duration>`: completed → elapsed time (`2m18s`); in_progress → `开始`; pending → omit.
-  - **How to compute**: AI has no built-in stopwatch. At dispatch start, run `date +%s` via Bash and remember the value (echo it in chat: `▶ S3 起点 t=1745678901`). After verify finishes, run `date +%s` again, subtract, format as `XmYs` (e.g. `138s` → `2m18s`), and TaskUpdate the subject. No `date` calls = no duration field allowed; never fabricate.
-- `<result>`: completed → `通过` or `失败`; in_progress / pending → omit.
-- `⚠ <exception>` (only on non-default path; happy path stays silent):
-  - `⚠ 降级 from <planned model> (<reason>)` — fallback (e.g. 429)
-  - `⚠ 重试 <N> 次` — Codex was retried before passing
-  - `⚠ 升级 <model>` — escalated after consecutive failures
-
-At each step boundary, TaskUpdate to flip status: `pending` → `in_progress` (when about to dispatch) → `completed` (when verify passes). The Claude Code client auto-renders the visual differentiation:
-
-- completed: `✓` + entire row strikethrough
-- in_progress: `■` + entire row bold (UI auto, not from markdown)
-- pending: `□` + plain
-
-When fallback / escalation changes the actual model, **TaskUpdate the subject** to reflect the model that actually ran — `completed` rows are historical fact, never claim a model that didn't execute that step.
-
-Default model-per-role mapping comes from `core/standards/model-router.md` (coding → `Codex GPT-5.5`, chore/docs → `Codex Spark`, orchestration → `Opus 4.7`, batch → `Qwen local`, research → `Sonnet 4.6`, review → `Opus 4.7`).
-
-## b) chat header line — printed in chat above the TodoList
-
-```
-`[N/M · X%]` · 当前 `<step id> <step description>`
+```text
+<step id> <step description> - <executor>/<role> - <duration> - <result> [exception]
 ```
 
-Wrap `[N/M · X%]` and the current step in **backticks** so the chat-side markdown renderer treats them as inline code → blue highlight. Inline code rendering is verified to work in chat main flow (it does NOT work inside TodoList rows).
+Field rules:
 
-## c) chat dispatch line — printed in chat below the TodoList
+- `<step id>`: use the plan id, such as `F001.S1`.
+- `<step description>`: short builder-facing description.
+- `<executor>`: actual host, model, CLI, or agent that ran the step. Use enough detail to audit fallback behavior.
+- `<role>`: plan role from `model-router.md`.
+- `<duration>`: measured elapsed time when available. Do not fabricate.
+- `<result>`: `passed`, `failed`, `blocked`, or `skipped`.
+- `[exception]`: fallback, retry, escalation, degraded host state, or scope drift.
 
-```
-▶ `<step id> <step description>` · `<Model>/<Role>` · 业务: <plain-language description>
-```
+If the host provides a native task UI, mirror this state there. If not, print a compact table and persist state under `.bdc/`.
 
-Wrap step + Model/Role in backticks (blue highlight). Business description is plain Chinese — describe what's about to happen (e.g. `集成测试覆盖登录 + 鉴权`). Do not use technical tags like `[coding / GPT-5.5 / xhigh]` here. Because: the builder reads business progress in this line, not effort levels, model IDs, or routing tags.
+## Chat Header
 
-## Worked example
+Print a header at every step boundary:
 
-What the builder sees after S2 fell back, S3 retried, S4 about to dispatch:
-
-chat (header, above TodoList):
-```
-`[3/5 · 60%]` · 当前 `S4 integration test`
-```
-
-TodoList block (auto-rendered by Claude Code):
-```
-✓ S1 加 AuthToken type — Codex GPT-5.5/Coding · 2m18s · 通过
-✓ S2 wire middleware — Codex Spark/Coding · 5m04s · 通过 ⚠ 降级 from GPT-5.5 (429)
-✓ S3 add JWT validator — Codex GPT-5.5/Coding · 4m22s · 通过 ⚠ 重试 1 次
-■ S4 integration test — Codex GPT-5.5/Coding · 开始
-□ S5 docs update — Codex Spark/Docs
+```text
+[N/M - X%] Current: <step id> <step description>
 ```
 
-chat (▶ dispatch line, below TodoList):
+This header prevents the builder from losing orientation when the agent is working autonomously.
+
+## Dispatch Line
+
+Print one plain-language dispatch line before the work starts:
+
+```text
+> <step id> <step description> - <executor>/<role> - Business: <plain description>
 ```
-▶ `S4 integration test` · `Codex GPT-5.5/Coding` · 业务: 集成测试覆盖登录 + 鉴权
+
+The business description says what outcome the step is trying to produce. It should not be a raw routing tag, command dump, or stack trace.
+
+## Duration Measurement
+
+When duration is shown:
+
+1. Capture start time before dispatch.
+2. Capture end time after verification.
+3. Compute elapsed time.
+4. Attach the measured value to the completed row.
+
+If the host cannot measure reliably, omit duration rather than guessing.
+
+## Evidence Boundary
+
+Dashboard rows are status pointers. They are not evidence.
+
+Every `passed` row must point to evidence that includes:
+
+- verify command or check
+- exit status or result
+- timestamp
+- target commit or worktree state
+- scope check result when applicable
+
+## Worked Example
+
+```text
+[3/5 - 60%] Current: F001.S4 integration test
+
+passed   F001.S1 add token type       configured-coder/coding   2m18s   passed
+passed   F001.S2 wire middleware      configured-coder/coding   5m04s   passed [fallback: default coder]
+passed   F001.S3 add validator        configured-coder/coding   4m22s   passed [retry: 1]
+active   F001.S4 integration test     configured-coder/coding   started
+pending  F001.S5 docs update          docs-executor/docs
+
+> F001.S4 integration test - configured-coder/coding - Business: prove login and authorization work together.
 ```
+
+## Red Flags
+
+- Completed rows with no evidence pointer.
+- Rows that show planned executor instead of actual executor.
+- Silent fallback or retry.
+- Technical logs pasted into the compact dashboard.
+- A dashboard claiming progress while the plan checkbox or evidence state disagrees.

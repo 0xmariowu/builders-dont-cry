@@ -48,3 +48,57 @@ if [ -f "$target/.cursor/rules/bdc.mdc" ]; then
   rm "$target/.cursor/rules/bdc.mdc"
   printf 'uninstall.sh: removed Cursor BDC rule\n'
 fi
+
+remove_managed_dir() {
+  local dir="$1"
+  if [ -d "$dir" ] && [ -f "$dir/.bdc-managed" ]; then
+    rm -rf "$dir"
+    printf 'uninstall.sh: removed managed directory %s\n' "$dir"
+  fi
+}
+
+remove_managed_skill_children() {
+  local dir="$1"
+  local item
+  [ -d "$dir" ] || return 0
+  for item in "$dir"/*; do
+    [ -d "$item" ] || continue
+    if [ -f "$item/.bdc-managed" ]; then
+      rm -rf "$item"
+      printf 'uninstall.sh: removed managed skill %s\n' "$item"
+    fi
+  done
+}
+
+remove_managed_agent_children() {
+  local dir="$1"
+  local marker file name
+  [ -d "$dir" ] || return 0
+  for marker in "$dir"/.bdc-managed.*.md; do
+    [ -f "$marker" ] || continue
+    name="$(basename "$marker" | sed 's/^\.bdc-managed\.//')"
+    file="$dir/$name"
+    rm -f "$file" "$marker"
+    printf 'uninstall.sh: removed managed agent %s\n' "$file"
+  done
+}
+
+remove_managed_command() {
+  local file="$1"
+  if [ -f "$file" ] && grep -q '<!-- BDC managed command -->' "$file"; then
+    rm "$file"
+    printf 'uninstall.sh: removed managed command %s\n' "$file"
+  fi
+}
+
+remove_managed_dir "$target/.claude/skills"
+remove_managed_dir "$target/.claude/agents"
+remove_managed_dir "$target/.codex/skills"
+remove_managed_dir "$target/.codex/agents"
+remove_managed_skill_children "$target/.claude/skills"
+remove_managed_agent_children "$target/.claude/agents"
+remove_managed_skill_children "$target/.codex/skills"
+remove_managed_agent_children "$target/.codex/agents"
+for command in idea plan execute autoloop verify ship handoff pickup watch-pr health; do
+  remove_managed_command "$target/.claude/commands/${command}.md"
+done

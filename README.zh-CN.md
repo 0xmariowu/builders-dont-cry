@@ -8,7 +8,7 @@ Builders Don't Cry（BDC）是一套给独立 AI Builder 用的 agent harness（
 
 你负责意图、判断和验收。AI 负责实现、测试、修复和推进。BDC 负责让 AI 的工作不跑偏，不空口说完成，不把小问题改成大重构。
 
-[English](README.md) · [安装](#安装) · [流程图](#流程图) · [每步用哪些-skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor) · [安全发布](#安全发布)
+[English](README.md) · [安装](#安装) · [流程图](#流程图) · [每步用哪些-skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor)
 
 ## 为什么需要 BDC
 
@@ -79,7 +79,9 @@ git clone https://github.com/<owner>/builders-dont-cry ~/.bdc
 ./.bdc/bin/bdc doctor
 ```
 
-默认是 project scope（只装到当前项目）。它会创建 `.bdc/` 本地运行目录和 host projection（给 Claude Code、Codex、Cursor 的规则文件），不会默认创建全局 `bdc` 命令。
+默认是 project scope（只装到当前项目）。它会创建 `.bdc/` 本地运行目录、host projection（给 Claude Code、Codex、Cursor 的规则文件），以及项目级 skills / commands / agents，不会默认创建全局 `bdc` 命令。
+
+如果你用 Claude Code，安装器也会把 BDC 的项目级 hooks 写入 `.claude/settings.json`。只想安装 CLI 和规则文件时，可以加 `--no-claude-hooks`。
 
 ## 每步用哪些 Skills
 
@@ -117,6 +119,8 @@ BDC 的入口是流程。每个流程背后都有一个 Markdown skill 和一组
 | 写 session handoff | `bdc handoff write --topic <topic>` | 下次不用从零开始 |
 | 选择并恢复 handoff | `bdc pickup --list --human` | 必须显式选择 |
 | 盯 PR/CI/review | `bdc watch-pr status` | 异步状态不能没人管 |
+| 安装 Claude hooks | `bdc install-claude-hooks --settings .claude/settings.json` | 自动门禁比靠记忆可靠 |
+| 安装 PR watch 服务 | `bdc pr-watch-service install --root .` | 后台盯 PR，但必须显式确认 |
 | 构建 host 包 | `bdc build-dist` | 一个 core，多 host |
 | 公开发布前扫描 | `bdc release-check` | 隐私是发布门禁 |
 
@@ -142,8 +146,8 @@ BDC 有一个 shared core，然后投影到不同 agent host。
 
 | Host | 支持方式 | 安装或生成什么 |
 |---|---|---|
-| Claude Code | full adapter target | `.claude-plugin`、commands、skills、hooks、`CLAUDE.md` |
-| Codex | full adapter target | `.codex-plugin`、projected skills、`AGENTS.md`、CLI gates |
+| Claude Code | full adapter target | `.claude-plugin`、commands、skills、native agents、hooks、`CLAUDE.md` |
+| Codex | full adapter target | `.codex-plugin`、projected skills、projected agents、`AGENTS.md`、CLI gates |
 | Cursor | rules-first target | `.cursor/rules/bdc.mdc` 加 shared CLI gates |
 
 细节见 [Compatibility](docs/compatibility.md)。
@@ -198,6 +202,9 @@ builders-dont-cry/
 
 BDC 已经覆盖公开版保留能力集，当前包含 13 个 retained skills：
 
+- native verification agents
+- persona contracts
+- Claude Code hook install
 - plan lint
 - step packet
 - bounded autoloop
@@ -226,29 +233,10 @@ bash tests/e2b/run-all.sh --offline
 bash tests/e2b/run-all.sh
 ```
 
-## 安全发布
-
-BDC 不是私有 dotfiles 的公开 dump。
-
-公开仓库不应该包含：
-
-- 私人路径
-- 私人项目名
-- session history
-- auth files
-- MCP config
-- cache
-- transcripts
-- usage logs
-- 真实 PR / issue / run URL
-
-计划、handoff、证据、事件和 runtime state 默认都只在本地 `.bdc/` 里。
-
-更多文档：
+## 更多文档
 
 - [Brand Story](docs/brand-story.md)
 - [Builder Workflow](docs/builder-workflow.md)
 - [Capability Matrix](docs/capability-matrix.md)
 - [Compatibility](docs/compatibility.md)
-- [Privacy Release Gate](docs/privacy-release-gate.md)
 - [Release Definition](docs/release-definition.md)

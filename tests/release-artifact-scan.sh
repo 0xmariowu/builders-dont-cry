@@ -29,7 +29,57 @@ run_history_scan() {
   fi
 }
 
+scan_pattern() {
+  local pattern="$1"
+  local path="$2"
+  local out="$3"
+  python3 - "$pattern" "$path" "$out" <<'PY'
+import os
+import re
+import sys
+from pathlib import Path
+
+pattern = re.compile(sys.argv[1])
+root = Path(sys.argv[2])
+out = Path(sys.argv[3])
+matches = []
+
+def skip(path: Path) -> bool:
+    parts = set(path.parts)
+    if ".git" in parts or "dist" in parts or ".bdc" in parts:
+        return True
+    return path.name == "release-artifact-scan.sh" and path.parent.name == "tests"
+
+paths = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
+for path in paths:
+    if skip(path):
+        continue
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        continue
+    for idx, line in enumerate(text.splitlines(), 1):
+        if pattern.search(line):
+            matches.append(f"{path}:{idx}:{line}")
+
+out.write_text("\n".join(matches) + ("\n" if matches else ""), encoding="utf-8")
+sys.exit(0 if matches else 1)
+PY
+}
+
 run_release_check "$ROOT"
+if scan_pattern "BDC_GOAL|PROJECT_GOAL\\.md\\.template|# BDC Goal" "$ROOT" /tmp/bdc-goal-name-scan.out; then
+  cat /tmp/bdc-goal-name-scan.out >&2
+  printf 'release-artifact-scan: legacy goal template naming found\n' >&2
+  exit 1
+fi
+if scan_pattern "Describe the current product|Criterion 1|Item 1|Decision 1|Risk 1" "$ROOT/core/templates/PROJECT_GOAL.md" /tmp/bdc-goal-placeholder-scan.out; then
+  cat /tmp/bdc-goal-placeholder-scan.out >&2
+  printf 'release-artifact-scan: project goal template still contains placeholder copy\n' >&2
+  exit 1
+fi
 "$ROOT/bin/bdc" build-dist --out "$tmp/dist" >/dev/null
 run_release_check "$tmp/dist"
 
