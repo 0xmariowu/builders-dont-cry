@@ -77,6 +77,7 @@ export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
 "$ROOT/tests/fixtures/doctor/local-matrix.sh"
 "$ROOT/tests/fixtures/harness/contracts.sh"
 "$ROOT/tests/fixtures/lint/rules.sh"
+"$ROOT/core/scripts/skill-doc-lint.py"
 "$ROOT/tests/fixtures/projection/shared-anchors.sh"
 "$ROOT/tests/release-artifact-scan.sh"
 "$ROOT/tests/e2b/run-all.sh" --offline
