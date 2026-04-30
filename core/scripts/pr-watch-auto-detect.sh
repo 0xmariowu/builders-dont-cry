@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-watch-pr-auto-detect.sh --root <path> --command <cmd> [--output <text>]
+pr-watch-auto-detect.sh --root <path> --command <cmd> [--output <text>]
 USAGE
 }
 
@@ -19,7 +19,7 @@ while [ "$#" -gt 0 ]; do
     --command) command="$2"; shift 2 ;;
     --output) output="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
-    *) printf 'watch-pr-auto-detect: unknown arg: %s\n' "$1" >&2; exit 3 ;;
+    *) printf 'pr-watch-auto-detect: unknown arg: %s\n' "$1" >&2; exit 3 ;;
   esac
 done
 
