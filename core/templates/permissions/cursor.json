@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "host": "cursor",
+  "policy": "rules-first-cli-fallback",
+  "deny": ["auth", "history", "cache", "transcripts", "private-mcp"],
+  "allow": ["repo-read", "repo-write-with-gates", "bdc-runtime"]
+}

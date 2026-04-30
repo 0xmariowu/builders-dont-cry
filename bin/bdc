@@ -1,0 +1,308 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  case "$SOURCE" in
+    /*) ;;
+    *) SOURCE="$DIR/$SOURCE" ;;
+  esac
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+
+usage() {
+  cat <<'USAGE'
+bdc - Builders Don't Cry
+
+Usage:
+  bdc doctor
+  bdc health
+  bdc release-check [path]
+  bdc build-dist [--out <dir>]
+  bdc projection-check
+  bdc plan lint <plan>
+  bdc plan review --plan <plan>
+  bdc plan check-review --plan <plan>
+  bdc plan resolve [--root <path>]
+  bdc plan first-principles <plan>
+  bdc plan prior-art --root <path> [--query <text>]
+  bdc plan source-check <plan>
+  bdc plan interface-check <plan>
+  bdc plan goal-check --root <path> --plan <plan>
+  bdc project-gate --root <path>
+  bdc scope-check --packet <step-packet.json>
+  bdc completion-claim --root <path> --claim <text>
+  bdc progress --root <path> [--json]
+  bdc post-edit --root <path> [--command <cmd>]
+  bdc artifact-check --path <file-or-directory>
+  bdc block-destructive --command <cmd>
+  bdc protect-files --path <path>
+  bdc operation-log --root <path> --risk <risk> --command <cmd>
+  bdc context-trust --source <trusted|untrusted> --text <file>
+  bdc browser-boundary --text <file>
+  bdc prompt-passing --snippet <shell>
+  bdc three-strike --events <jsonl>
+  bdc hook-health
+  bdc skill-delete-guard [root]
+  bdc projection-hygiene [root]
+  bdc rule-lint [paths...]
+  bdc step-packet write --plan <plan> --step <F001.S1>
+  bdc execute --plan <plan> --step <F001.S1>
+  bdc autoloop --plan <plan>
+  bdc handoff write --topic <topic> [--next <text>]
+  bdc pickup --list --human
+  bdc pickup --hint --ai
+  bdc pickup --load <id>
+  bdc verify [--root <path>]
+  bdc verify-personas
+  bdc verify-tags --plan <plan> --verify <verify.json>
+  bdc ship [--root <path>]
+  bdc approval-marker <write|check> --root <path> --kind <name>
+  bdc marker-cleanup --root <path>
+  bdc session-registry <start|end|status> --root <path> --session <id>
+  bdc dispatch <session-start|session-end|prompt> --root <path>
+  bdc maintenance --root <path>
+  bdc handoff-diff --root <path>
+  bdc startup-resume [--root <path>] [--human]
+  bdc watch-pr <register|daemon|flush|status|auto-remediate|post-merge|ignore|unignore>
+  bdc pr-auto-register --repo <owner/name> --pr <n>
+  bdc pr-watch-backfill --mock-state <json>
+  bdc pr-events-flush [--root <path>]
+  bdc pr-watch-daemon [watch-pr daemon args]
+  bdc pr-watch-stop <ignore|unignore|cleanup>
+  bdc pr-watch-service <start|stop|status>
+  bdc pr-webhook --repo <owner/name> --pr <n> --event <type>
+  bdc route <intent|skill-hint|model|agent-guard>
+  bdc init [path]
+  bdc help
+USAGE
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  doctor|health)
+    exec "$ROOT/runtime/doctor.sh" "$@"
+    ;;
+  release-check)
+    if [ "$#" -eq 0 ]; then
+      exec "$ROOT/runtime/release-check.sh" "$ROOT"
+    fi
+    exec "$ROOT/runtime/release-check.sh" "$@"
+    ;;
+  build-dist)
+    exec "$ROOT/core/scripts/build-dist.sh" "$@"
+    ;;
+  projection-check)
+    exec "$ROOT/runtime/projection-check.sh" "$ROOT"
+    ;;
+  init)
+    target="${1:-.}"
+    mkdir -p "$target/.bdc/bin" "$target/.bdc/plans" "$target/.bdc/handoffs" \
+      "$target/.bdc/evidence" "$target/.bdc/events" "$target/.bdc/state"
+    if [ ! -e "$target/.bdc/config.yaml" ]; then
+      cat > "$target/.bdc/config.yaml" <<'YAML'
+schema_version: 1
+product: builders-dont-cry
+runtime: project
+YAML
+    fi
+    if [ ! -e "$target/.bdc/bin/bdc" ]; then
+      ln -s "$ROOT/bin/bdc" "$target/.bdc/bin/bdc"
+    fi
+    printf 'bdc init: created .bdc runtime directories in %s\n' "$target"
+    ;;
+  plan)
+    sub="${1:-}"
+    shift || true
+    case "$sub" in
+      lint)
+        exec "$ROOT/core/scripts/plan-lint.sh" "$@"
+        ;;
+      review)
+        exec "$ROOT/core/scripts/plan-review.sh" review "$@"
+        ;;
+      check-review)
+        exec "$ROOT/core/scripts/plan-review.sh" check "$@"
+        ;;
+      resolve)
+        exec "$ROOT/core/scripts/active-plan-resolver.sh" "$@"
+        ;;
+      first-principles)
+        exec "$ROOT/core/scripts/first-principles-check.sh" "$@"
+        ;;
+      prior-art)
+        exec "$ROOT/core/scripts/prior-art-check.sh" "$@"
+        ;;
+      source-check)
+        exec "$ROOT/core/scripts/source-driven-check.sh" "$@"
+        ;;
+      interface-check)
+        exec "$ROOT/core/scripts/interface-contract-check.sh" "$@"
+        ;;
+      goal-check)
+        exec "$ROOT/core/scripts/project-goal-check.sh" "$@"
+        ;;
+      *)
+        printf 'bdc plan: unsupported subcommand: %s\n' "${sub:-<missing>}" >&2
+        exit 3
+        ;;
+    esac
+    ;;
+  step-packet)
+    exec "$ROOT/core/scripts/step-packet.sh" "$@"
+    ;;
+  project-gate)
+    exec "$ROOT/core/scripts/project-gate-preflight.sh" "$@"
+    ;;
+  scope-check)
+    exec "$ROOT/core/scripts/scope-check.sh" "$@"
+    ;;
+  completion-claim)
+    exec "$ROOT/core/scripts/completion-claim-guard.sh" "$@"
+    ;;
+  progress)
+    exec "$ROOT/core/scripts/progress-dashboard.sh" "$@"
+    ;;
+  post-edit)
+    exec "$ROOT/core/scripts/post-edit-quality-gate.sh" "$@"
+    ;;
+  artifact-check)
+    exec "$ROOT/core/scripts/artifact-contract-check.sh" "$@"
+    ;;
+  block-destructive)
+    exec "$ROOT/core/scripts/block-destructive.sh" "$@"
+    ;;
+  protect-files)
+    exec "$ROOT/core/scripts/protect-files.sh" "$@"
+    ;;
+  operation-log)
+    exec "$ROOT/core/scripts/operation-log.sh" "$@"
+    ;;
+  context-trust)
+    exec "$ROOT/core/scripts/context-trust-check.sh" "$@"
+    ;;
+  browser-boundary)
+    exec "$ROOT/core/scripts/browser-boundary-check.sh" "$@"
+    ;;
+  prompt-passing)
+    exec "$ROOT/core/scripts/prompt-passing-check.sh" "$@"
+    ;;
+  three-strike)
+    exec "$ROOT/core/scripts/three-strike-detector.sh" "$@"
+    ;;
+  hook-health)
+    exec "$ROOT/core/scripts/hook-health-check.sh" "$@"
+    ;;
+  skill-delete-guard)
+    exec "$ROOT/core/scripts/skill-delete-guard.sh" "$@"
+    ;;
+  projection-hygiene)
+    exec "$ROOT/core/scripts/host-projection-hygiene.sh" "$@"
+    ;;
+  rule-lint)
+    exec "$ROOT/core/scripts/rule-lint.sh" "$@"
+    ;;
+  execute)
+    exec "$ROOT/core/scripts/execute.sh" "$@"
+    ;;
+  autoloop)
+    exec "$ROOT/core/scripts/autoloop.sh" "$@"
+    ;;
+  handoff)
+    exec "$ROOT/core/scripts/handoff.sh" "$@"
+    ;;
+  pickup)
+    exec "$ROOT/core/scripts/pickup.sh" "$@"
+    ;;
+  verify)
+    exec "$ROOT/core/scripts/verify.sh" "$@"
+    ;;
+  verify-personas)
+    exec "$ROOT/core/scripts/verify-persona-contracts.sh" "$@"
+    ;;
+  verify-tags)
+    exec "$ROOT/core/scripts/verify-tag-obligations.sh" "$@"
+    ;;
+  ship)
+    exec "$ROOT/core/scripts/ship.sh" "$@"
+    ;;
+  approval-marker)
+    exec "$ROOT/core/scripts/approval-marker.sh" "$@"
+    ;;
+  marker-cleanup)
+    exec "$ROOT/core/scripts/marker-cleanup.sh" "$@"
+    ;;
+  session-registry)
+    exec "$ROOT/core/scripts/session-registry.sh" "$@"
+    ;;
+  dispatch)
+    exec "$ROOT/runtime/dispatcher.sh" "$@"
+    ;;
+  maintenance)
+    exec "$ROOT/runtime/maintenance-orchestrator.sh" "$@"
+    ;;
+  handoff-diff)
+    exec "$ROOT/core/scripts/handoff-diff.sh" "$@"
+    ;;
+  startup-resume)
+    exec "$ROOT/core/scripts/startup-resume.sh" "$@"
+    ;;
+  watch-pr)
+    exec "$ROOT/core/scripts/watch-pr.sh" "$@"
+    ;;
+  pr-auto-register)
+    exec "$ROOT/core/scripts/pr-auto-register.sh" "$@"
+    ;;
+  pr-watch-backfill)
+    exec "$ROOT/core/scripts/pr-watch-backfill.sh" "$@"
+    ;;
+  pr-events-flush)
+    exec "$ROOT/core/scripts/pr-events-flush.sh" "$@"
+    ;;
+  pr-watch-daemon)
+    exec "$ROOT/core/scripts/pr-watch-daemon.sh" "$@"
+    ;;
+  pr-watch-stop)
+    exec "$ROOT/core/scripts/pr-watch-stop.sh" "$@"
+    ;;
+  pr-watch-service)
+    exec "$ROOT/core/scripts/pr-watch-service.sh" "$@"
+    ;;
+  pr-webhook)
+    exec "$ROOT/core/scripts/pr-webhook-server.py" "$@"
+    ;;
+  route)
+    sub="${1:-}"
+    shift || true
+    case "$sub" in
+      intent)
+        exec "$ROOT/core/scripts/route-intent.sh" "$@"
+        ;;
+      skill-hint)
+        exec "$ROOT/core/scripts/skill-trigger-hint.sh" "$@"
+        ;;
+      model)
+        exec "$ROOT/core/scripts/model-router.sh" "$@"
+        ;;
+      agent-guard)
+        exec "$ROOT/core/scripts/agent-routing-guard.sh" "$@"
+        ;;
+      *)
+        printf 'bdc route: unsupported subcommand: %s\n' "${sub:-<missing>}" >&2
+        exit 3
+        ;;
+    esac
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    printf 'bdc: unsupported command: %s\n' "$cmd" >&2
+    usage >&2
+    exit 3
+    ;;
+esac

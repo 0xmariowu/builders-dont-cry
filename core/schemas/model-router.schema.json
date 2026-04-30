@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/model-router.schema.json",
+  "title": "BDC Model Router Result",
+  "type": "object",
+  "required": ["schema_version", "host", "role", "executor", "source"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "host": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "executor": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

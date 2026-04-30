@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/verify-verdict.schema.json",
+  "title": "BDC Verify Verdict",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "verdict",
+    "verified_head",
+    "target_root",
+    "created_at",
+    "evidence",
+    "risks",
+    "next_action"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["APPROVE", "REQUEST_CHANGES"]
+    },
+    "verified_head": {
+      "type": "string"
+    },
+    "target_root": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "deep": {
+      "type": "boolean"
+    },
+    "subreports": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

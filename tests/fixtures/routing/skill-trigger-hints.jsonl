@@ -1,0 +1,4 @@
+{"prompt":"implement the approved plan","workflow":"execute","skills":["execute","verify"]}
+{"prompt":"plan the next feature","workflow":"plan","skills":["plan","verify"]}
+{"prompt":"ship this after verification","workflow":"ship","skills":["ship","verify"]}
+{"prompt":"let's brainstorm options","workflow":"discussion","skills":[]}

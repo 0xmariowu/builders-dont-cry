@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/evidence.schema.json",
+  "title": "BDC Evidence Record",
+  "type": "object",
+  "required": ["schema_version", "step_id", "command", "exit_code", "timestamp"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^F[0-9]{3}\\.S[0-9]+$"
+    },
+    "command": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "git_head": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

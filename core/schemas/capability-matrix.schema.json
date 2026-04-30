@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/capability-matrix.schema.json",
+  "title": "BDC Capability Matrix Row",
+  "type": "object",
+  "required": [
+    "capability_id",
+    "behavior",
+    "public_equivalent",
+    "artifact",
+    "fixture",
+    "host_behavior",
+    "privacy_notes",
+    "degradation",
+    "status",
+    "release_blocker"
+  ],
+  "properties": {
+    "capability_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "behavior": {
+      "type": "string",
+      "minLength": 1
+    },
+    "public_equivalent": {
+      "type": "string"
+    },
+    "artifact": {
+      "type": "string"
+    },
+    "fixture": {
+      "type": "string"
+    },
+    "host_behavior": {
+      "type": "string",
+      "minLength": 1
+    },
+    "privacy_notes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "degradation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["implemented", "abstracted", "degraded", "missing", "partial", "docs_only", "excluded"]
+    },
+    "release_blocker": {
+      "type": "string",
+      "enum": ["yes", "no"]
+    }
+  },
+  "additionalProperties": false
+}

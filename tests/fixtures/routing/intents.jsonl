@@ -1,0 +1,8 @@
+{"prompt":"write the implementation now","workflow":"execute"}
+{"prompt":"please verify this evidence","workflow":"verify"}
+{"prompt":"watch PR 42 until CI finishes","workflow":"watch-pr"}
+{"prompt":"let's brainstorm options","workflow":"discussion"}
+{"prompt":"relationship advice for builders","workflow":"discussion","use_bdc":false}
+{"prompt":"this is a special case, just explain it","workflow":"discussion","use_bdc":false}
+{"prompt":"plan the next release","workflow":"plan","use_bdc":true}
+{"prompt":"run a health check","workflow":"health","use_bdc":true}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/plan-review.schema.json",
+  "title": "BDC Plan Review",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "plan_file",
+    "plan_hash",
+    "target_root",
+    "verdict",
+    "summary",
+    "reviewed_head",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "plan_file": {
+      "type": "string"
+    },
+    "plan_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "target_root": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["APPROVE", "REQUEST_CHANGES"]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "reviewed_head": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

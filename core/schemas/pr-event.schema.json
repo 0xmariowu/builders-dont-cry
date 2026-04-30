@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/pr-event.schema.json",
+  "title": "BDC PR Event",
+  "type": "object",
+  "required": ["schema_version", "repo", "pr", "type", "tag", "payload", "ts"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "repo": {
+      "type": "string"
+    },
+    "pr": {
+      "type": "integer"
+    },
+    "type": {
+      "type": "string"
+    },
+    "tag": {
+      "type": "string",
+      "enum": ["watching", "in_progress", "auto_handling", "human_action_required", "done"]
+    },
+    "payload": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builders-dont-cry.dev/schemas/step-packet.schema.json",
+  "title": "BDC Step Packet",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "plan_file",
+    "step_id",
+    "target_root",
+    "worktree_id",
+    "expected_files",
+    "oracle_source",
+    "stop_condition",
+    "role",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "plan_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^F[0-9]{3}\\.S[0-9]+$"
+    },
+    "target_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "worktree_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "oracle_source": {
+      "type": "string"
+    },
+    "stop_condition": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

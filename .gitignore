@@ -1,0 +1,10 @@
+.DS_Store
+.bdc/plans/
+.bdc/handoffs/
+.bdc/evidence/
+.bdc/events/
+.bdc/state/
+.bdc/*.log
+dist/
+*.tmp
+*.bak

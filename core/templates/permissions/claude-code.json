@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "host": "claude-code",
+  "policy": "project-local",
+  "deny": ["auth", "history", "cache", "transcripts", "private-mcp"],
+  "allow": ["repo-read", "repo-write-with-gates", "bdc-runtime"]
+}

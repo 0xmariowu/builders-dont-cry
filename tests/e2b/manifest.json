@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "provider": "e2b.dev",
+  "mode": "maintainer-release-validation",
+  "not_core_feature": true,
+  "suites": [
+    "smoke",
+    "local-matrix",
+    "harness-deterministic",
+    "release-artifact-scan"
+  ]
+}
