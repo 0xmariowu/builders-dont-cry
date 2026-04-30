@@ -4,7 +4,7 @@ Before non-trivial planning, BDC checks local public-safe sources for prior work
 
 Default local sources:
 
-- `.bdc/handoffs/`
+- runtime handoff files
 - `.bdc/plans/`
 - paths explicitly configured by the project
 

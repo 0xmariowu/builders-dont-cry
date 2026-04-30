@@ -9,7 +9,21 @@ if [ ! -d "$skills_dir" ]; then
   exit 1
 fi
 
-required=(idea plan execute autoloop verify ship handoff pickup watch-pr health using-bdc)
+required=(
+  idea
+  plan
+  execute
+  autoloop
+  verify
+  ship
+  handoff
+  pickup
+  watch-pr
+  health
+  using-bdc
+  skill-snapshot
+  verification-before-completion
+)
 for skill in "${required[@]}"; do
   file="$skills_dir/$skill/SKILL.md"
   if [ ! -s "$file" ]; then

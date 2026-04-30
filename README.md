@@ -69,13 +69,19 @@ The lifecycle above is the entry path. Under the hood, each stage activates plai
 |---|---|---|---|
 | Shape | `idea` | [idea](core/skills/idea/SKILL.md), [using-bdc](core/skills/using-bdc/SKILL.md) | `bdc route intent`, `bdc route skill-hint` |
 | Plan | `plan` | [plan](core/skills/plan/SKILL.md) | `bdc plan lint`, `bdc plan review`, `bdc plan resolve`, `bdc plan first-principles`, `bdc plan source-check`, `bdc plan interface-check` |
-| Build | `execute` | [execute](core/skills/execute/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
+| Build | `execute` | [execute](core/skills/execute/SKILL.md), [verification-before-completion](core/skills/verification-before-completion/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
 | Build loop | `autoloop` | [autoloop](core/skills/autoloop/SKILL.md) | `bdc autoloop --plan <plan>` |
 | Prove | `verify` | [verify](core/skills/verify/SKILL.md) | `bdc verify --deep`, `bdc verify-personas`, `bdc verify-tags` |
 | Watch | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-service`, `bdc pr-watch-backfill` |
 | Ship | `ship` | [ship](core/skills/ship/SKILL.md) | `bdc ship`, `bdc approval-marker`, `bdc release-check`, `bdc build-dist` |
 | Resume | `handoff/pickup` | [handoff](core/skills/handoff/SKILL.md), [pickup](core/skills/pickup/SKILL.md) | `bdc handoff write`, `bdc pickup --list --human`, `bdc startup-resume`, `bdc handoff-diff` |
 | Health | `health` | [health](core/skills/health/SKILL.md) | `bdc doctor`, `bdc hook-health`, `bdc projection-check` |
+
+Additional retained skills:
+
+| Skill | Use it when |
+|---|---|
+| [skill-snapshot](core/skills/skill-snapshot/SKILL.md) | a session needs a compact handoff artifact snapshot for the next agent |
 
 ## Commands
 
@@ -163,7 +169,9 @@ builders-dont-cry/
 │   │   ├── handoff/
 │   │   ├── pickup/
 │   │   ├── health/
-│   │   └── using-bdc/
+│   │   ├── using-bdc/
+│   │   ├── skill-snapshot/
+│   │   └── verification-before-completion/
 │   ├── agents/                      # read-only verification personas
 │   ├── standards/                   # plan, evidence, routing, safety rules
 │   ├── schemas/                     # JSON contracts for runtime artifacts
@@ -189,7 +197,7 @@ builders-dont-cry/
 
 BDC is parity-complete for the retained public harness capability set.
 
-The current repo includes plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
+The current repo includes 13 retained skills, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
 
 Release gates:
 

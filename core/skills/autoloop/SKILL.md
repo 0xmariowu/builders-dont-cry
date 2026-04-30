@@ -1,25 +1,119 @@
 ---
 name: autoloop
-description: Use to run an already-approved plan with bounded autonomy and failure budget.
+description: Use when the user explicitly invokes /autoloop to automate an already-approved plan through /execute, /verify, and /ship with bounded retries and handoff on repeated failure.
+when_to_use: Use only after a reviewed plan exists and the user explicitly asks for /autoloop. Do not use for idea shaping, plan creation, destructive operations, vague "keep going" requests, or simple one-off changes.
+argument-hint: "[plan]"
+user-invocable: true
+allowed-tools:
+  - Bash
+  - Read
 ---
 
-# autoloop
+# /autoloop
+
+## Step 0: Escape Hatch
+
+If the builder says `别走流程`, `直接做`, `简单点`, or `不走地图`, do not run `/autoloop`. Acknowledge once and do the smallest direct action.
+
+Exception: the escape hatch does not bypass safety gates for destructive changes, secret access, public upload, deploy, database migration, force push, or irreversible writes.
 
 ## Contract
 
-Run approved steps until the plan completes or a stop condition triggers.
+`/autoloop` is an explicit automation wrapper for mature, already-approved plans.
 
-Runtime gate:
+It may run:
 
-```bash
-bdc autoloop --plan <plan>
+```text
+/execute -> /verify -> /ship
 ```
 
-## Rules
+It must not create a plan, expand scope, choose new dependencies, perform destructive actions, push, open a PR, or publish unless the active plan and `/ship` both say that action is in scope and the builder explicitly approves it.
 
-- Cannot create or approve a plan.
-- Cannot change architecture or dependencies.
-- Cannot push, deploy, publish, or perform destructive work by default.
-- Stops after repeated failures and writes a handoff.
-- Runs explicit `Run:` commands only when the builder or agent passes `--allow-run` after reviewing the command.
-- Marks completed steps and writes `.bdc/evidence/autoloop.jsonl`.
+## Preconditions
+
+Before doing anything else:
+
+1. Resolve the active plan:
+   ```bash
+   bdc plan resolve
+   ```
+2. Confirm the plan is reviewed or explicitly approved by the builder.
+3. Confirm at least one unchecked step remains.
+4. Confirm the plan has executable verify commands.
+5. Confirm no step asks for destructive work without explicit owner approval.
+
+If any precondition fails, stop and report the exact missing condition. Do not downgrade into ad-hoc `/execute`.
+
+## Process
+
+1. Run `/execute` on the next unchecked step.
+2. If `/execute` passes, run `/verify` on the finished work.
+3. If `/verify` returns `APPROVE`, continue until the next boundary or until no unchecked steps remain.
+4. If `/verify` returns `REQUEST_CHANGES`, treat it as failure 1 and run one correction loop through `/execute`.
+5. If the correction loop still fails, or any stage accumulates two failures, stop and run `/handoff`.
+6. When the plan has no unchecked steps, run `/ship` for local-first go/no-go. Do not push, publish, or open a PR unless `/ship` asks for it and the builder confirms.
+
+## Failure Budget
+
+| Event | Count |
+|---|---:|
+| `/execute` verify failure | 1 |
+| `/verify` `REQUEST_CHANGES` | 1 |
+| `/ship` `NO-GO` with actionable fix | 1 |
+| Same stage fails again after one correction loop | stop |
+
+Two accumulated failures in one `/autoloop` invocation require:
+
+1. stop execution
+2. summarize what passed, what failed, and what was changed
+3. run `/handoff` or write the equivalent handoff if the handoff skill is unavailable
+
+## Safety Boundaries
+
+- Do not run destructive commands from `/autoloop`. Because: automation must not hide irreversible decisions.
+- Do not push, publish, deploy, or open a PR by default. Because: `/autoloop` is a local execution wrapper, not a release authority.
+- Do not continue after scope drift. Because: `/execute` scope checks define the atomic boundary.
+- Do not change the approved plan's dependencies or architecture decisions. Because: `/autoloop` starts after planning is frozen.
+
+## Output
+
+Keep a compact running ledger:
+
+```text
+Autoloop:
+- Plan: <path>
+- Current stage: execute | verify | ship | stopped
+- Passed: <count>
+- Failures: <count>/2
+- Last evidence: <command or verdict>
+- Next action: <continue | stop | handoff | ship>
+```
+
+## Verification
+
+- The active plan was resolved with `active-plan-resolver.sh --single`.
+- `/execute` produced fresh verify evidence before `/verify`.
+- `/verify` returned `APPROVE` before `/ship`.
+- `/ship` produced GO/NO-GO and rollback/restore notes before any release action.
+
+## Red Flags
+
+- `/autoloop` starts from a fuzzy idea or unreviewed plan.
+- It performs destructive work or publishing without explicit approval.
+- It retries indefinitely instead of stopping after two failures.
+- It treats `REQUEST_CHANGES` as a warning instead of a failure.
+
+## Common Rationalizations
+
+| Rationalization | Response |
+|---|---|
+| "The plan is probably approved because it exists." | Do not assume. Written plans are not approval markers; approval must be explicit. |
+| "One more retry might fix it." | Stop after the budget. Long-running validation work requires durable handoff state instead of unbounded continuation. |
+
+## References
+
+- `core/standards/roadmap.md`
+- `core/skills/execute/SKILL.md`
+- `core/skills/verify/SKILL.md`
+- `core/skills/ship/SKILL.md`
+- `core/skills/handoff/SKILL.md`

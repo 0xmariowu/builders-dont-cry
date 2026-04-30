@@ -89,13 +89,19 @@ BDC 的入口是流程。每个流程背后都有一个 Markdown skill 和一组
 |---|---|---|---|
 | 整理想法 | `idea` | [idea](core/skills/idea/SKILL.md), [using-bdc](core/skills/using-bdc/SKILL.md) | `bdc route intent`, `bdc route skill-hint` |
 | 制定计划 | `plan` | [plan](core/skills/plan/SKILL.md) | `bdc plan lint`, `bdc plan review`, `bdc plan resolve`, `bdc plan first-principles`, `bdc plan source-check`, `bdc plan interface-check` |
-| 执行一步 | `execute` | [execute](core/skills/execute/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
+| 执行一步 | `execute` | [execute](core/skills/execute/SKILL.md), [verification-before-completion](core/skills/verification-before-completion/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
 | 自主推进 | `autoloop` | [autoloop](core/skills/autoloop/SKILL.md) | `bdc autoloop --plan <plan>` |
 | 验证结果 | `verify` | [verify](core/skills/verify/SKILL.md) | `bdc verify --deep`, `bdc verify-personas`, `bdc verify-tags` |
 | 盯 PR | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-service`, `bdc pr-watch-backfill` |
 | 发布判断 | `ship` | [ship](core/skills/ship/SKILL.md) | `bdc ship`, `bdc approval-marker`, `bdc release-check`, `bdc build-dist` |
 | 接续上下文 | `handoff/pickup` | [handoff](core/skills/handoff/SKILL.md), [pickup](core/skills/pickup/SKILL.md) | `bdc handoff write`, `bdc pickup --list --human`, `bdc startup-resume`, `bdc handoff-diff` |
 | 健康检查 | `health` | [health](core/skills/health/SKILL.md) | `bdc doctor`, `bdc hook-health`, `bdc projection-check` |
+
+额外保留的 skills：
+
+| Skill | 什么时候用 |
+|---|---|
+| [skill-snapshot](core/skills/skill-snapshot/SKILL.md) | session 需要给下一个 agent 留下紧凑的交接快照 |
 
 ## 核心命令
 
@@ -164,7 +170,9 @@ builders-dont-cry/
 │   │   ├── handoff/
 │   │   ├── pickup/
 │   │   ├── health/
-│   │   └── using-bdc/
+│   │   ├── using-bdc/
+│   │   ├── skill-snapshot/
+│   │   └── verification-before-completion/
 │   ├── agents/                      # read-only verification personas
 │   ├── standards/                   # plan, evidence, routing, safety rules
 │   ├── schemas/                     # JSON contracts
@@ -188,7 +196,7 @@ builders-dont-cry/
 
 ## 当前状态
 
-BDC 已经覆盖公开版保留能力集：
+BDC 已经覆盖公开版保留能力集，当前包含 13 个 retained skills：
 
 - plan lint
 - step packet
