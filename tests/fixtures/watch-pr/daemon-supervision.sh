@@ -15,9 +15,27 @@ fake="$tmp/fake-daemon.sh"
 cat > "$fake" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
+is_uint() {
+  case "${1:-}" in
+    ""|*[!0-9]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+file_mtime_epoch() {
+  local out
+  if out=$(stat -f '%m' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  if out=$(stat -c '%Y' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  echo ""
+}
 mkdir -p "$PR_WATCH_STATE_DIR"
 echo "$$" > "$PR_WATCH_DAEMON_LOCK"
-stat -f '%m' "$0" > "$PR_WATCH_STATE_DIR/daemon-version.ts" 2>/dev/null || stat -c '%Y' "$0" > "$PR_WATCH_STATE_DIR/daemon-version.ts"
+file_mtime_epoch "$0" > "$PR_WATCH_STATE_DIR/daemon-version.ts"
 sleep 60
 SH
 chmod +x "$fake"

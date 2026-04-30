@@ -23,8 +23,24 @@ resolve_real_path() {
   echo "$dir/$base"
 }
 
+is_uint() {
+  case "${1:-}" in
+    ""|*[!0-9]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
 file_mtime_epoch() {
-  stat -f '%m' "$1" 2>/dev/null || stat -c '%Y' "$1" 2>/dev/null || echo ""
+  local out
+  if out=$(stat -f '%m' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  if out=$(stat -c '%Y' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  echo ""
 }
 
 DAEMON_REAL=$(resolve_real_path "$DAEMON" || echo "$DAEMON")

@@ -72,6 +72,26 @@ unset _target _depth
 mkdir -p "$STATE_DIR/active" "$STATE_DIR/fingerprints" "$STATE_DIR/post_merge" "$STATE_DIR/last_change"
 mkdir -p "$(dirname "$PR_EVENTS_FILE")"
 
+is_uint() {
+  case "${1:-}" in
+    ""|*[!0-9]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+file_mtime_epoch() {
+  local out
+  if out=$(stat -f '%m' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  if out=$(stat -c '%Y' "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  echo ""
+}
+
 # --- single-instance lock ---
 if [ -f "$DAEMON_LOCK" ]; then
   prev_pid=$(cat "$DAEMON_LOCK" 2>/dev/null || echo "")
@@ -82,7 +102,7 @@ if [ -f "$DAEMON_LOCK" ]; then
   rm -f "$DAEMON_LOCK"
 fi
 echo "$$" > "$DAEMON_LOCK"
-daemon_mtime=$(stat -f '%m' "$_self" 2>/dev/null || stat -c '%Y' "$_self" 2>/dev/null)
+daemon_mtime=$(file_mtime_epoch "$_self")
 echo "$daemon_mtime" > "$STATE_DIR/daemon-version.ts"
 unset daemon_mtime _self
 
@@ -108,17 +128,6 @@ is_ignored() {
   local repo="$1" pr="$2" slug
   slug="${repo//\//-}"
   [ -f "${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}/ignored/${slug}-${pr}.json" ]
-}
-
-is_uint() {
-  case "${1:-}" in
-    ""|*[!0-9]*) return 1 ;;
-    *) return 0 ;;
-  esac
-}
-
-file_mtime_epoch() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo ""
 }
 
 emit_event() {

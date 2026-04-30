@@ -34,6 +34,26 @@ set -uo pipefail
 
 # ── core resolution ────────────────────────────────────────────────
 
+is_uint() {
+  case "${1:-}" in
+    ""|*[!0-9]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+file_mtime_epoch() {
+  local out
+  if out=$(stat -f %m "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  if out=$(stat -c %Y "$1" 2>/dev/null) && is_uint "$out"; then
+    echo "$out"
+    return
+  fi
+  echo 0
+}
+
 _resolve_scan_dirs() {
   printf '%s\n' "${BDC_HOME:-$HOME/.bdc}/plans"
   local repo_root
@@ -117,7 +137,7 @@ _resolve_candidates() {
       fi
       grep -qE '^[[:space:]]*-[[:space:]]+\[[[:space:]]\]' "$file" 2>/dev/null || continue
       local mtime
-      mtime=$(stat -f %m "$file" 2>/dev/null || stat -c %Y "$file" 2>/dev/null || echo 0)
+      mtime=$(file_mtime_epoch "$file")
       local prefer=0
       if [ -n "$index_active" ] && printf '%s\n' "$index_active" | grep -qFx "$name"; then
         prefer=1
