@@ -67,24 +67,25 @@ def pop_flag(name: str) -> bool:
     args = [arg for arg in args if arg != name]
     return True
 
+root_explicit = "--root" in args
 root = Path(pop_option("--root", ".")).resolve()
 if not root.exists():
     fail(f"root does not exist: {root}", 3)
 
-state_dir = root / ".bdc" / "state" / "pr-watch"
-events_dir = root / ".bdc" / "events"
+bdc_home = Path((root / ".bdc") if root_explicit else os.environ.get("BDC_HOME", root / ".bdc")).expanduser().resolve()
+state_dir = Path(os.environ.get("PR_WATCH_STATE_DIR") or (bdc_home / "watch-pr-state")).expanduser().resolve()
+events_file = Path(os.environ.get("PR_EVENTS_FILE") or (bdc_home / "pr-events.jsonl")).expanduser().resolve()
+cursor_file = Path(os.environ.get("PR_EVENTS_CURSOR") or (bdc_home / "pr-events.cursor")).expanduser().resolve()
 active_dir = state_dir / "active"
 ignored_dir = state_dir / "ignored"
 fingerprint_dir = state_dir / "fingerprints"
-post_merge_dir = state_dir / "post-merge"
+post_merge_dir = state_dir / "post_merge"
 remediation_dir = state_dir / "remediation"
-cursor_file = state_dir / "events.cursor"
 daemon_lock = state_dir / "daemon.pid"
-events_file = events_dir / "pr-events.jsonl"
 
 for directory in [
     state_dir,
-    events_dir,
+    events_file.parent,
     active_dir,
     ignored_dir,
     fingerprint_dir,
@@ -154,9 +155,19 @@ def append_event(repo: str, pr: str, event_type: str, payload: str, tag: str = "
     with events_file.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
 
+def active_meta_paths():
+    paths = list(active_dir.glob("*.meta")) + list(active_dir.glob("*.json"))
+    return sorted(paths)
+
+def remove_active(key: str) -> None:
+    for suffix in (".meta", ".json"):
+        path = active_dir / f"{key}{suffix}"
+        if path.exists():
+            path.unlink()
+
 def active_records():
     records = []
-    for path in sorted(active_dir.glob("*.json")):
+    for path in active_meta_paths():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -286,9 +297,7 @@ def write_post_merge(repo: str, pr: str, status: str, payload: str, merge_sha: s
     (post_merge_dir / f"{key}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     append_event(repo, pr, status_map[status], payload or status)
     if status in {"pass", "fail", "timeout", "skip"}:
-        active = active_dir / f"{key}.json"
-        if active.exists():
-            active.unlink()
+        remove_active(key)
 
 def check_post_merge_live(repo: str, pr: str, merge_sha: str) -> bool:
     if not merge_sha or not shutil.which("gh"):
@@ -401,9 +410,7 @@ def process_state(repo: str, pr: str, raw, auto: bool, dry_run: bool) -> None:
         return
     if state["state"] == "CLOSED":
         append_event(repo, pr, "closed", "closed without merge")
-        active = active_dir / f"{key}.json"
-        if active.exists():
-            active.unlink()
+        remove_active(key)
         return
 
     ci = state["ci"]
@@ -477,7 +484,7 @@ if cmd == "register":
         "reason": reason,
         "registered_at": utc_now(),
     }
-    (active_dir / f"{key}.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (active_dir / f"{key}.meta").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     append_event(repo, pr, "registered", f"registered for watch: {reason}", "watching")
     print(f"watch-pr: registered {repo}#{pr}")
 elif cmd == "daemon":
@@ -584,9 +591,7 @@ elif cmd == "ignore":
     repo, pr = parse_pair()
     key = slug(repo, pr)
     (ignored_dir / f"{key}.json").write_text(json.dumps({"repo": repo, "pr": int(pr)}, sort_keys=True) + "\n", encoding="utf-8")
-    active = active_dir / f"{key}.json"
-    if active.exists():
-        active.unlink()
+    remove_active(key)
     append_event(repo, pr, "ignored", "watch ignored", "done")
     print(f"watch-pr: ignored {repo}#{pr}")
 elif cmd == "unignore":
@@ -598,7 +603,7 @@ elif cmd == "unignore":
     append_event(repo, pr, "unignored", "watch unignored", "done")
     print(f"watch-pr: unignored {repo}#{pr}")
 elif cmd == "status":
-    active = sorted(active_dir.glob("*.json"))
+    active = active_meta_paths()
     ignored = sorted(ignored_dir.glob("*.json"))
     post_merge = sorted(post_merge_dir.glob("*.json"))
     daemon = "stopped"

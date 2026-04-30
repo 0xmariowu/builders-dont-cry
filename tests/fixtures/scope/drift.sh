@@ -14,9 +14,11 @@ git -C "$tmp" commit -m "Initial fixture" >/dev/null
 
 plan="$tmp/plan.md"
 cat > "$plan" <<PLAN
-schema_version: 1
-plan_type: atomic-plan-core-v1
-target_root: $tmp
+# Scope Fixture
+
+> Granularity: one file.
+> Target root: $tmp
+> Plan schema: atomic-plan-core-v1
 
 ## Goal
 
@@ -28,64 +30,76 @@ Frozen decisions: shell fixture only.
 
 Deferred decisions: none.
 
-## Task Sizing
+## Assumptions
 
-| Step | Size |
-|---|---|
-| F001.S1 | XS |
+- Test repository exists.
+
+## Alternatives Considered
+
+- Use product code. Rejected because this is a fixture.
 
 ## Delivery Plan
 
-### F001: Fixture
-
-- [ ] F001.S1 Write one scoped file. Verify: \`test -f src/app.txt\`. Role: coding.
+- Single scope-check fixture.
 
 ## Commit Policy
 
-One step, one commit. Exceptions: none.
+- One step, one commit. Exceptions: none.
 
-## Features
+## Success Conditions
 
-### F001: Fixture
+- Scope check rejects README drift.
 
-Expected files:
+## Falsification / Stop Conditions
+
+- Stop if README changes are allowed.
+
+## Per-step expected_files
 
 | Step | Files |
 |---|---|
-| F001.S1 | \`src/app.txt\` |
+| F001.S1 | \`["src/app.txt"]\` |
 
 ## Per-step oracle_source
 
 | Step | Source |
 |---|---|
-| F001.S1 | \`README.md\` |
+| F001.S1 | \`README.md fixture source\` |
 
 ## Per-step stop conditions
 
 | Step | Stop condition |
 |---|---|
-| F001.S1 | Stop on out-of-scope files. |
+| F001.S1 | \`Stop on out-of-scope files.\` |
 
-## Success Conditions
+## Features
 
-- Scope check passes.
+### F001: Fixture — todo
 
-## Falsification / Stop Conditions
+#### Steps
 
-- README changes are out of scope.
+- [ ] S1: Write one scoped file ← verify: \`test -f src/app.txt\` — coding
+
+## Decision Log
+
+- Fixture.
+
+## Open Questions
+
+- None.
 PLAN
 
 packet="$("$ROOT/bin/bdc" step-packet write --plan "$plan" --step F001.S1)"
+"$ROOT/bin/bdc" scope-check --phase pre --packet "$packet" >/dev/null
 mkdir -p "$tmp/src"
 printf 'ok\n' > "$tmp/src/app.txt"
-"$ROOT/bin/bdc" scope-check --packet "$packet" --allow "$plan" >/tmp/bdc-scope-ok.out
-grep -q "scope-check: ok" /tmp/bdc-scope-ok.out
+"$ROOT/bin/bdc" scope-check --phase post --packet "$packet" | grep -q '^0$'
 
 printf 'drift\n' >> "$tmp/README.md"
-if "$ROOT/bin/bdc" scope-check --packet "$packet" --allow "$plan" >/tmp/bdc-scope-drift.out 2>/tmp/bdc-scope-drift.err; then
+if "$ROOT/bin/bdc" scope-check --phase post --packet "$packet" >/tmp/bdc-scope-drift.out 2>/tmp/bdc-scope-drift.err; then
   printf 'scope-drift: expected out-of-scope change to fail\n' >&2
   exit 1
 fi
-grep -q "out-of-scope change: README.md" /tmp/bdc-scope-drift.err
+grep -q '^1$' /tmp/bdc-scope-drift.out
 
 printf 'scope-drift: ok\n'

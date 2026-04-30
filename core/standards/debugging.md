@@ -29,12 +29,12 @@ Then ask for direction or escalate to review.
 
 For code behavior bugs, prefer a test that fails before the fix and passes after it.
 
-For harness scripts, prefer:
+For BDC scripts, prefer:
 
 - shell self-test
 - fixture test
 - dry-run mode
-- validation case
+- HDTS V-test
 
 ## Anti-patterns
 

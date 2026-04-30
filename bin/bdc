@@ -11,6 +11,14 @@ while [ -L "$SOURCE" ]; do
   esac
 done
 ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+if [ -z "${BDC_HOME:-}" ]; then
+  if [ -d "$PWD/.bdc" ]; then
+    export BDC_HOME="$PWD/.bdc"
+  else
+    export BDC_HOME="$HOME/.bdc"
+  fi
+fi
+export BDC_ROOT="$ROOT"
 
 usage() {
   cat <<'USAGE'
@@ -74,7 +82,8 @@ Usage:
   bdc pr-events-flush [--root <path>]
   bdc pr-watch-daemon [watch-pr daemon args]
   bdc pr-watch-stop <ignore|unignore|cleanup>
-  bdc pr-watch-service <start|stop|status|install|uninstall>
+  bdc pr-watch-ensure-daemon
+  bdc install-launchd [--dry-run|--apply|--unload]
   bdc pr-webhook --repo <owner/name> --pr <n> --event <type>
   bdc pr-webhook-setup --repo <owner/name> --url <https-url>
   bdc route <intent|skill-hint|model|agent-guard>
@@ -278,8 +287,27 @@ YAML
   pr-watch-stop)
     exec "$ROOT/core/scripts/pr-watch-stop.sh" "$@"
     ;;
+  pr-watch-ensure-daemon)
+    exec "$ROOT/core/scripts/pr-watch-ensure-daemon.sh" "$@"
+    ;;
+  install-launchd)
+    exec "$ROOT/core/scripts/install-launchd.sh" "$@"
+    ;;
   pr-watch-service)
-    exec "$ROOT/core/scripts/pr-watch-service.sh" "$@"
+    sub="${1:-start}"
+    shift || true
+    case "$sub" in
+      start|ensure-daemon)
+        exec "$ROOT/core/scripts/pr-watch-ensure-daemon.sh" "$@"
+        ;;
+      install)
+        exec "$ROOT/core/scripts/install-launchd.sh" "$@"
+        ;;
+      *)
+        printf 'bdc pr-watch-service: use bdc pr-watch-ensure-daemon or bdc install-launchd\n' >&2
+        exit 3
+        ;;
+    esac
     ;;
   pr-webhook)
     exec "$ROOT/core/scripts/pr-webhook-server.py" "$@"

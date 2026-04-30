@@ -13,10 +13,11 @@ printf '# fixture\n' > README.md
 git add README.md
 git commit -q -m init
 
-cat > plan.md <<'PLAN'
-schema_version: 1
-plan_type: atomic-plan-core-v1
-target_root: .
+cat > plan.md <<PLAN
+# Autoloop Fixture Plan
+
+> Granularity: 1 production file/function + at most 1 paired test file.
+> Target root: $tmp
 
 ## Goal
 
@@ -28,6 +29,14 @@ Frozen decisions: shell fixture only.
 
 Deferred decisions: none.
 
+## Assumptions
+
+- The fixture runs in an isolated temporary git repository.
+
+## Alternatives Considered
+
+- Use an existing repository file. Rejected because this fixture should be isolated.
+
 ## Task Sizing
 
 | Step | Size |
@@ -36,35 +45,12 @@ Deferred decisions: none.
 
 ## Delivery Plan
 
-### F001: Fixture
-
-- [ ] F001.S1 Create autoloop output. Run: `mkdir -p examples && printf ok > examples/autoloop.txt`. Verify: `test -f examples/autoloop.txt`. Role: docs.
+- Single fixture phase.
 
 ## Commit Policy
 
-One step, one commit. Exceptions: none.
-
-## Features
-
-### F001: Fixture
-
-Expected files:
-
-| Step | Files |
-|---|---|
-| F001.S1 | `examples/autoloop.txt` |
-
-## Per-step oracle_source
-
-| Step | Source |
-|---|---|
-| F001.S1 | `README.md` |
-
-## Per-step stop conditions
-
-| Step | Stop condition |
-|---|---|
-| F001.S1 | Stop if shell fixture writes outside the worktree. |
+- Default: 1 Step = 1 commit + checkbox flip.
+- Exceptions: none.
 
 ## Success Conditions
 
@@ -72,7 +58,41 @@ Expected files:
 
 ## Falsification / Stop Conditions
 
-- Any write outside the temp repo.
+- Stop if shell fixture writes outside the worktree.
+
+## Per-step expected_files
+
+| Step | Files |
+|---|---|
+| F001.S1 | \`["examples/autoloop.txt"]\` |
+
+## Per-step oracle_source
+
+| Step | Source |
+|---|---|
+| F001.S1 | \`README.md fixture contract\` |
+
+## Per-step stop conditions
+
+| Step | Stop condition |
+|---|---|
+| F001.S1 | \`Stop if shell fixture writes outside the worktree.\` |
+
+## Features
+
+### F001: Fixture — todo
+
+#### Steps
+
+- [ ] F001.S1 Create autoloop output. Run: \`mkdir -p examples && printf ok > examples/autoloop.txt\` ← verify: \`test -f examples/autoloop.txt\` — docs
+
+## Decision Log
+
+- 2026-04-30: Keep the autoloop fixture public-safe and local.
+
+## Open Questions
+
+- None.
 PLAN
 
 "$ROOT/bin/bdc" plan review --plan "$tmp/plan.md" --verdict APPROVE >/dev/null

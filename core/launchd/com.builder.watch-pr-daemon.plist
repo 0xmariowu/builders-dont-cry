@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.builder.watch-pr-daemon</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-lc</string>
+    <string>exec "${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-daemon.sh"</string>
+  </array>
+
+  <!-- KeepAlive auto-restarts the daemon if it crashes or after wake-from-sleep -->
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Throttle restarts so a crash loop does not hammer the GitHub API -->
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/pr-watch-daemon.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/pr-watch-daemon.log</string>
+
+  <!-- Inherit user PATH so `gh`, `jq`, `nohup` resolve -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

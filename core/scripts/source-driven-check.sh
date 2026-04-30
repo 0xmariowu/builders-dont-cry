@@ -17,7 +17,9 @@ plan = Path(sys.argv[1]).resolve()
 text = plan.read_text(encoding="utf-8")
 errors = []
 
-target_match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
+target_match = re.search(r"^> Target root:\s*(.+?)\s*$", text, re.M)
+if not target_match:
+    target_match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
 target_root = plan.parent
 if target_match:
     raw = Path(target_match.group(1).strip())

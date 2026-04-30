@@ -161,6 +161,10 @@ for command in idea plan execute autoloop verify ship handoff pickup watch-pr he
   write_command_doc "$command"
 done
 
+if [ -d "$ROOT/.claude/commands" ]; then
+  cp -R "$ROOT/.claude/commands/." "$out/claude-code/.claude/commands/"
+fi
+
 cat > "$out/claude-code/.claude-plugin/plugin.json" <<'JSON'
 {
   "name": "builders-dont-cry",
@@ -265,16 +269,6 @@ cat > "$out/claude-code/hooks/hooks.json" <<'JSON'
           }
         ]
       }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/runtime/claude-code-hook.sh session-end"
-          }
-        ]
-      }
     ]
   }
 }
@@ -292,7 +286,7 @@ cat > "$out/codex/.codex-plugin/plugin.json" <<'JSON'
   "homepage": "https://github.com/builders-dont-cry/builders-dont-cry",
   "repository": "https://github.com/builders-dont-cry/builders-dont-cry",
   "license": "MIT",
-  "keywords": ["ai-builder", "agent", "harness", "verification"],
+  "keywords": ["ai-builder", "agent", "BDC", "verification"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Builders Don't Cry",

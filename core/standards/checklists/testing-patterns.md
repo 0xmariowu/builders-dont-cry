@@ -2,7 +2,7 @@
 
 > Upstream: `addyosmani/agent-skills` `references/testing-patterns.md` at commit `19e49a094d79540e635b107cb3490926ddeac7a3`.
 > License: MIT, Copyright (c) 2025 Addy Osmani.
-> Local policy: keep upstream text intact; put the builder harness deltas in overlay files.
+> Local policy: keep upstream text intact; put builder BDC deltas in overlay files.
 
 Quick reference for common testing patterns across the stack. Use alongside the `test-driven-development` skill.
 

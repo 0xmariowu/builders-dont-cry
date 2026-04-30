@@ -1,11 +1,11 @@
 ---
 name: watch-pr
-description: Manage the v7 PR-watch daemon for the user — start/stop watching specific PRs, list current dashboard, force-resume an ignored PR. The PostToolUse hook auto-registers any PR after `git push` / `gh pr create`, so this skill is for on-demand operations, not for starting the auto chain. Use when the builder says /watch-pr / 盯一下 #N / 看 PR 进度 / 监控 PR / 停掉 PR / unignore PR / 别盯了, or you need to operate on a PR the user did not push from this session.
+description: Manage the v7 PR-watch daemon for the user — start/stop watching specific PRs, list current dashboard, force-resume an ignored PR. The PostToolUse hook auto-registers any PR after `git push` / `gh pr create`, so this skill is for on-demand operations, not for starting the auto chain. Use when builder says /watch-pr / 盯一下 #N / 看 PR 进度 / 监控 PR / 停掉 PR / unignore PR / 别盯了, or you need to operate on a PR the user did not push from this session.
 ---
 
-# /watch-pr — operate the PR watch daemon
+# /watch-pr — operate the v7 watch daemon
 
-The architecture has a single long-running `bdc watch-pr daemon` polling
+The v7 architecture has a single long-running `watch-pr-daemon` polling
 every active PR. The PostToolUse hook auto-registers PRs after push, so
 the day-to-day flow needs zero AI involvement. This skill exposes the
 **manual control surface** for cases the hook does not cover.
@@ -16,14 +16,14 @@ the day-to-day flow needs zero AI involvement. This skill exposes the
 git push / gh pr create
        ↓
 PostToolUse hook (auto-watch-on-push.sh)
-  → bdc pr-auto-register --repo <owner/name> --pr <n>
+  → bash watch-pr-register.sh <repo> <pr> "<trigger>"
        ↓
-.bdc/state/pr-watch/active/<slug>-<pr>.json written
-daemon supervision starts or keeps the daemon alive
+state-dir/active/<slug>-<pr>.meta written
+ensure-daemon spawns watch-pr-daemon if not already running
        ↓
 daemon polls every 30s (gh pr view + GraphQL reviewThreads)
   state change → emit baseline / state_change / merged / etc.
-       → .bdc/events/pr-events.jsonl
+       → ${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl
        ↓
 [next user prompt, any session]
        ↓
@@ -39,17 +39,17 @@ UserPromptSubmit hook (pr-events-flush.sh)
 ```bash
 unset GITHUB_TOKEN
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-bdc watch-pr register "$repo" <N> --reason "manual /watch-pr"
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-register.sh "$repo" <N> "manual /watch-pr"
 ```
 
-`bdc watch-pr register` writes the active record. The daemon will pick
-the PR up on its next tick.
+`watch-pr-register.sh` writes the meta file and ensures the daemon is
+running. The daemon will pick the PR up on its next tick (≤ 30s).
 Idempotent — safe to call when the PR is already being watched.
 
 ### `/watch-pr <repo> <N>` — start watching a PR in any repo
 
 ```bash
-bdc watch-pr register <owner>/<repo> 187 --reason "manual /watch-pr"
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-register.sh example/repo 187 "manual /watch-pr"
 ```
 
 ### `/watch-pr stop <N>` (or `<repo> <N>`) — permanently stop watching this PR
@@ -57,7 +57,7 @@ bdc watch-pr register <owner>/<repo> 187 --reason "manual /watch-pr"
 ```bash
 unset GITHUB_TOKEN
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-bdc watch-pr ignore "$repo" <N>
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-stop.sh "$repo" <N> "<reason>"
 ```
 
 Writes `state-dir/ignored/<slug>-<pr>.json`, cleans every stale state
@@ -71,7 +71,7 @@ says "别盯了 / 停掉 / 转人工 / 这个 PR 我自己来".
 ```bash
 unset GITHUB_TOKEN
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-bdc watch-pr unignore "$repo" <N>
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-unignore.sh "$repo" <N>
 ```
 
 Removes the ignored marker, emits `watch_unignored`, force-registers
@@ -90,7 +90,7 @@ gh pr list --state open --json number,title,headRefName,reviewDecision,mergeable
 
 ```bash
 unset GITHUB_TOKEN
-for repo in <owner>/<repo> <owner>/<repo> <owner>/<repo> <owner>/<repo>; do
+for repo in example/search-app example/project example/repo example/app; do
   echo "=== $repo ==="
   gh pr list --repo "$repo" --state open --json number,title,reviewDecision,mergeable \
     | jq -r '.[] | "  #\(.number) \(.title) [review:\(.reviewDecision // "n/a") merge:\(.mergeable)]"' || echo "  (no open PRs)"
@@ -101,33 +101,35 @@ done
 
 | Operation | Command |
 |-----------|---------|
-| Run one polling loop | `bdc watch-pr daemon --once` |
-| Start service wrapper | `bdc pr-watch-service start` |
-| Check service wrapper | `bdc pr-watch-service status` |
-| Stop service wrapper | `bdc pr-watch-service stop` |
+| Spawn daemon if not running | `bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-ensure-daemon.sh` |
+| Check daemon alive | `cat /tmp/pr-automation-daemon.lock; ps -p $(cat /tmp/pr-automation-daemon.lock)` |
+| Stop daemon | `kill $(cat /tmp/pr-automation-daemon.lock)` |
+| Daemon log | `tail -f /tmp/watch-pr-daemon.log` |
 
-The service wrapper owns daemon process state. If the host cannot keep a
-service alive, run `bdc watch-pr daemon --once` from a prompt or CI job
-and report the degraded mode.
+`ensure-daemon` auto-detects daemon-script mtime drift and respawns,
+so a code update is picked up the next time any hook calls into it.
 
 ## v7 event files
 
 | File | Purpose |
 |------|---------|
-| `.bdc/events/pr-events.jsonl` | Append-only event log (baseline / state_change / merged / watch_ignored / watch_unignored / etc.) |
-| `.bdc/state/pr-watch/events.cursor` | flush-hook read offset |
-| `.bdc/state/pr-watch/active/<slug>-<pr>.json` | Registered PRs |
-| `.bdc/state/pr-watch/ignored/<slug>-<pr>.json` | User-stopped PRs (persistent across daemon restarts) |
-| `.bdc/state/pr-watch/daemon.pid` | Daemon single-instance lock |
+| `${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl` | Append-only event log (baseline / state_change / merged / watch_ignored / watch_unignored / etc.) |
+| `${BDC_HOME:-$HOME/.bdc}/pr-events.cursor` | flush-hook read offset |
+| `${BDC_HOME:-$HOME/.bdc}/watch-pr-state/active/<slug>-<pr>.meta` | Registered PRs |
+| `${BDC_HOME:-$HOME/.bdc}/watch-pr-state/ignored/<slug>-<pr>.json` | User-stopped PRs (persistent across daemon restarts) |
+| `/tmp/pr-automation-daemon.lock` | Daemon single-instance lock |
+| `/tmp/watch-pr-<slug>-<pr>.lock` | Per-PR lock (pid = daemon pid) |
 
 To view all historical events for a PR:
 
 ```bash
-cat .bdc/events/pr-events.jsonl | jq 'select(.repo == "<owner>/<repo>" and .pr == 187)'
+cat ${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl | jq 'select(.repo == "example/repo" and .pr == 187)'
 ```
 
-## Fallback
+## Legacy / fallback
 
-If the daemon cannot run on a host, use `bdc watch-pr status` and
-`bdc pr-events-flush` as CLI fallback. Report the degraded state rather
-than pretending the PR is being watched.
+`watch-pr-loop.sh` is the v5 per-PR fan-out script. v7 keeps it on
+disk only as a rollback path: if `watch-pr-register.sh` is removed
+(e.g. the user reverts the v7 commits), `auto-watch-on-push.sh` falls
+back to spawning `watch-pr-loop.sh` directly. Do not call it manually —
+use `watch-pr-register.sh` instead so the daemon owns the lifecycle.

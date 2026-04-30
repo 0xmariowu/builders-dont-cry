@@ -15,7 +15,7 @@ git -C "$tmp" commit -m "Initial fixture" >/dev/null
 mkdir -p "$tmp/.bdc/plans"
 
 plan="$tmp/.bdc/plans/active.md"
-sed "s#target_root: .#target_root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
+sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
 perl -0pi -e 's#test -f examples/fixture.txt#test -f README.md#' "$plan"
 "$ROOT/bin/bdc" plan review --plan "$plan" --verdict APPROVE >/dev/null
 "$ROOT/bin/bdc" plan resolve --root "$tmp" --write-current >/dev/null

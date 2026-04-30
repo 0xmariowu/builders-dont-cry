@@ -1,8 +1,8 @@
 # AI-Friendly Artifacts
 
-Durable harness outputs default to AI-first: future agents should be able to parse the artifact quickly, recover state, and continue without asking the builder to reconstruct context.
+Durable BDC outputs default to AI-first: future agents should be able to parse the artifact quickly, recover state, and continue without asking builder to reconstruct context.
 
-Plans are the exception. Plans are written for the builder and AI together, so they stay readable, reviewable, and explicit about tradeoffs. Chat is also an exception because it is primarily for the builder.
+Plans are the exception. Plans are written for builder and AI together, so they stay readable, reviewable, and explicit about tradeoffs. Chat is also an exception because it is primarily for builder.
 
 ## Required Shape
 
@@ -27,13 +27,14 @@ Do not hide the source of a decision. Instead, name the plan, user request, test
 
 Do not use unstable section names for machine-consumed records. Instead, preserve the canonical field names from the owning skill or standard. Because: downstream tools such as `/pickup`, `/health`, and handoff readers depend on stable labels.
 
-Do not make AI-first mean human-hostile. Instead, keep short labels and compact Markdown tables where they help the builder review the record. Because: plans and handoffs are still collaboration surfaces.
+Do not make AI-first mean human-hostile. Instead, keep short labels and compact Markdown tables where they help builder review the record. Because: plans and handoffs are still collaboration surfaces.
 
 ## Artifact Defaults
 
 | Artifact | Default audience | Required behavior |
 |---|---|---|
-| Plans | the builder + AI | Preserve readable reasoning, success conditions, stop conditions, expected files, and executable verify commands. |
+| Plans | builder + AI | Preserve readable reasoning, success conditions, stop conditions, expected files, and executable verify commands. |
 | Handoff files | AI-first | Preserve stable topic slug, structured session brief, constraints, pitfalls, and next action. |
+| Experience notes | AI-first | Preserve tagged decisions, insights, mistakes, pitfalls, produced artifacts, and pending work. |
 | Standards | AI-first | Prefer short rules, concrete anti-patterns, and source-of-truth ownership. |
 | Health reports | AI-first | Preserve commands, counts, failures, scope, and changed fixtures. |

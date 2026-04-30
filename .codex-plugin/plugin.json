@@ -1,0 +1,28 @@
+{
+  "name": "builders-dont-cry",
+  "version": "0.1.0",
+  "description": "Proof-driven agent harness for indie AI builders.",
+  "author": {
+    "name": "Builders Don't Cry",
+    "url": "https://github.com/0xmariowu/builders-dont-cry"
+  },
+  "homepage": "https://github.com/0xmariowu/builders-dont-cry",
+  "repository": "https://github.com/0xmariowu/builders-dont-cry",
+  "license": "MIT",
+  "keywords": ["ai-builder", "agent", "bdc", "verification"],
+  "skills": "./core/skills/",
+  "interface": {
+    "displayName": "Builders Don't Cry",
+    "shortDescription": "Turn AI-written code into shippable products.",
+    "longDescription": "BDC adds atomic plans, evidence gates, handoff/pickup, PR watch, and ship checks to agentic product work.",
+    "developerName": "Builders Don't Cry",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Turn this idea into an atomic BDC plan.",
+      "Execute this BDC plan with evidence.",
+      "Verify this work before shipping."
+    ],
+    "brandColor": "#111827"
+  }
+}

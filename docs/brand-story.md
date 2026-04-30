@@ -48,4 +48,4 @@ BDC is not a prompt pack.
 
 BDC is not a claim that every host supports the same native primitives.
 
-BDC is a public, proof-driven harness that can be installed, checked, and improved without carrying private data.
+BDC is a public, proof-driven BDC that can be installed, checked, and improved without carrying private data.

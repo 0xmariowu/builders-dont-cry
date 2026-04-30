@@ -1,6 +1,6 @@
-# Harness Roadmap
+# BDC Roadmap
 
-This standard defines the user-facing map for the builder's Claude Code harness.
+This standard defines the user-facing map for builder's Claude Code BDC.
 
 ## Five Stations
 
@@ -45,4 +45,4 @@ Stop after two accumulated failures and write a handoff. Do not use `/autoloop` 
 
 ## Health
 
-Use `/health` for harness health. Maintainer release validation is not a separate user-facing skill.
+Use `/health` for BDC health. Remote sandbox validation is a maintainer release gate, not a separate user-facing skill.

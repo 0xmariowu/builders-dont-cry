@@ -87,6 +87,10 @@ install_command() {
     printf 'install-projections: refusing to overwrite unmanaged command: %s\n' "$dest" >&2
     exit 2
   fi
+  if [ -f "$ROOT/core/commands/${name}.md" ]; then
+    cp "$ROOT/core/commands/${name}.md" "$dest"
+    return 0
+  fi
   case "$name" in
     idea)
       contract="Shape a fuzzy builder request into a clear product outcome, constraints, and next decision. Do not edit code in this stage."
@@ -190,7 +194,7 @@ install_managed_agent_files "$ROOT/core/agents" "$target/.claude/agents"
 install_managed_skill_dirs "$ROOT/core/skills" "$target/.codex/skills"
 install_managed_agent_files "$ROOT/core/agents" "$target/.codex/agents"
 
-for command in idea plan execute autoloop verify ship handoff pickup watch-pr health; do
+for command in bdc idea plan execute autoloop verify ship handoff pickup watch-pr health; do
   install_command "$command"
 done
 

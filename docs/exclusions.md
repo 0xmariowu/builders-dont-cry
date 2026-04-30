@@ -1,6 +1,6 @@
 # Exclusions
 
-BDC v1 targets public-safe parity for retained harness behavior. Exclusions are explicit. Anything not listed here must be inventoried before it can be left out of the public release.
+BDC v1 targets public-safe parity for retained BDC behavior. Exclusions are explicit. Anything not listed here must be inventoried before it can be left out of the public release.
 
 ## Excluded From Core
 
@@ -11,7 +11,7 @@ These capabilities are intentionally outside v1/core:
 - VM or system-level local sandboxing as a user-facing core feature
 - contributor skill generator tooling
 - media extraction workflows, knowledge-graph workflows, and other domain plugins
-- daily digest workflows
+- daily content-summary workflows
 - paid route/eval regression and model-quality prompt tuning as release blockers
 - session-end lesson crystallization and next-session lesson consumption
 - global statusline, usage monitor, and cost surface
@@ -28,7 +28,7 @@ These may exist for maintainers or local testing, but normal users should not ne
 
 ## Product Boundary
 
-BDC is not a general automation marketplace. It is the retained product-delivery harness:
+BDC is not a general automation marketplace. It is the retained product-delivery BDC:
 
 - idea
 - plan

@@ -6,29 +6,24 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/project"
-HOME="$tmp/home" "$ROOT/bin/bdc" pr-watch-service install --root "$tmp/project" --interval 10 >/tmp/bdc-pr-watch-service.plist 2>/tmp/bdc-pr-watch-service.err
-grep -q "dry-run" /tmp/bdc-pr-watch-service.err
+mkdir -p "$tmp/user_home"
+HOME="$tmp/user_home" "$ROOT/core/scripts/install-launchd.sh" --dry-run >/tmp/bdc-pr-watch-service.out 2>/tmp/bdc-pr-watch-service.err
+grep -q "DRY-RUN" /tmp/bdc-pr-watch-service.out
+grep -q "com.builder.watch-pr-daemon" /tmp/bdc-pr-watch-service.out
 
-python3 - /tmp/bdc-pr-watch-service.plist "$ROOT" "$tmp/project" <<'PY'
+python3 - "$ROOT/core/launchd/com.builder.watch-pr-daemon.plist" <<'PY'
 import plistlib
 import sys
 from pathlib import Path
 
 plist = plistlib.loads(Path(sys.argv[1]).read_bytes())
-root = Path(sys.argv[2]).resolve()
-project = Path(sys.argv[3]).resolve()
-assert plist["ProgramArguments"][0] == str(root / "bin/bdc")
-assert "--root" in plist["ProgramArguments"]
-assert str(project) in plist["ProgramArguments"]
-assert "--auto-remediate" in plist["ProgramArguments"]
-assert "--dry-run" in plist["ProgramArguments"]
-assert plist["WorkingDirectory"] == str(project)
+assert plist["Label"] == "com.builder.watch-pr-daemon"
+assert plist["ProgramArguments"][0] == "/bin/bash"
+assert "${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-daemon.sh" in plist["ProgramArguments"][2]
+assert plist["KeepAlive"] is True
+assert plist["RunAtLoad"] is True
 PY
 
-if HOME="$tmp/home" "$ROOT/bin/bdc" pr-watch-service install --root "$tmp/project" --apply >/tmp/bdc-pr-watch-service-apply.out 2>/tmp/bdc-pr-watch-service-apply.err; then
-  printf 'service-install: install apply should require --confirm-user\n' >&2
-  exit 1
-fi
-grep -q "requires --apply --confirm-user" /tmp/bdc-pr-watch-service-apply.err
+test ! -e "$tmp/user_home/Library/LaunchAgents/com.builder.watch-pr-daemon.plist"
 
 printf 'pr-watch-service-install: ok\n'

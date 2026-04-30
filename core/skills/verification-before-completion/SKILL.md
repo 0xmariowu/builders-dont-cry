@@ -38,8 +38,8 @@ For plan execution, prefer `/execute` evidence files. For freeform work, chat ev
 
 ## Related
 
-- `core/skills/execute/references/tdd-cycle.md § 6`
-- `core/skills/execute/SKILL.md`
+- `${BDC_HOME:-$HOME/.bdc}/skills/execute/references/tdd-cycle.md § 6`
+- `${BDC_HOME:-$HOME/.bdc}/skills/execute/SKILL.md`
 
 ## Verification
 
@@ -56,5 +56,5 @@ For plan execution, prefer `/execute` evidence files. For freeform work, chat ev
 
 | Rationalization | Response |
 |---|---|
-| "This was just docs/config, no verify needed." | Advisory unless the file is behavior-rule config. Behavior-rule files need executable checks when possible. |
-| "The previous run passed." | Do not claim done. recursive automation looked alive while core actions were not actually running; fresh evidence must be current. |
+| "This was just docs/config, no verify needed." | Advisory unless the file is behavior-rule config. Incident: `standards/debugging.md` 2026-04-26 records silent skip branches in BDC automation; behavior-rule files need executable checks when possible. |
+| "The previous run passed." | Do not claim done. Incident: `standards/debugging.md` 2026-04-01 says recursive automation looked alive while core actions were not actually running; fresh evidence must be current. |

@@ -25,6 +25,8 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+export BDC_HOME="$root/.bdc"
+
 case "$cmd" in
   session-start)
     "$ROOT/core/scripts/session-registry.sh" start --root "$root" --session "$session"

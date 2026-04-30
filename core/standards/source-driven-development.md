@@ -1,58 +1,35 @@
 # Source-Driven Development
 
-Use this standard when a step depends on a package, API, schema, framework, CLI, host hook, or existing project behavior.
+Use this standard when a plan step is tagged `[source-driven]`.
 
-## Contract
+## Rule
 
-Do not implement source-dependent behavior from memory when current source or official docs are available. Instead, read the nearest current source before implementation. Because: framework APIs, host behavior, and package contracts drift faster than model memory.
+Do not implement framework, library, SDK, browser, or CLI behavior from memory when current source or official docs are available. Instead, read the nearest current source before implementation. Because: framework APIs and tool behavior drift faster than model memory.
 
-## Acceptable Sources
+Instead:
 
-- local source file
-- local type definition
-- test fixture
-- official documentation for the exact version
-- release note or migration guide
-- existing project usage
-- issue, bug report, or user-provided spec
+1. Identify the local version or installed package.
+2. Read the nearest official source:
+   - local source code or type definitions
+   - official docs for the exact version
+   - release notes or migration guide
+   - existing project usage
+3. Record the source in plan evidence or `oracle_source`.
+4. If official docs and existing project code disagree, write the conflict decision before implementation.
 
-Invalid sources:
+Record the source in the plan or evidence so the implementation remains auditable.
 
-- empty
-- `none`
-- `TBD`
-- inferred from implementation
-- the implementing agent's memory
+## Required Evidence
 
-## Required Plan Evidence
+For `[source-driven]` coding/test steps, the plan should include:
 
-For source-driven coding or test steps, the plan should include:
-
-- version source when version matters
-- docs URL or local file path
+- version source
+- docs/source URL or local file path
 - existing project usage checked
-- conflict decision, if docs and local usage disagree
-- oracle source for expected behavior
-
-## Process
-
-1. Identify the dependency or behavior surface.
-2. Identify the installed version or current project implementation.
-3. Read the nearest current source.
-4. Record the source in `oracle_source`, source-driven checks, or step evidence.
-5. Implement only after the expected behavior is anchored.
+- conflict decision, if any
 
 ## Stop Conditions
 
-- Stop if version-specific behavior matters and the version cannot be identified.
-- Stop if docs contradict project usage and no owner or plan decision exists.
-- Stop if the expected output is invented without an oracle source.
-- Stop if the only source is the implementing agent's judgment.
-
-## Runtime Gate
-
-Use:
-
-```bash
-bdc plan source-check <plan>
-```
+- Stop if the version cannot be identified and behavior depends on version-specific API.
+- Stop if docs contradict the existing project pattern and no owner decision exists.
+- Stop if expected test output is invented without `oracle_source`.

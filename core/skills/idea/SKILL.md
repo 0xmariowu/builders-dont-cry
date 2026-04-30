@@ -1,6 +1,6 @@
 ---
 name: idea
-description: Use when the user explicitly invokes /idea or asks to clarify a fuzzy product, workflow, harness, or engineering idea before planning; produce a short idea brief without entering implementation.
+description: Use when the user explicitly invokes /idea or asks to clarify a fuzzy product, workflow, BDC, or engineering idea before planning; produce a short idea brief without entering implementation.
 when_to_use: Use for early-stage idea shaping. Do not use for approved plans, direct execution, or simple Q&A. If the user says 别走流程, 直接做, 简单点, or 不走地图, skip this skill and answer directly.
 argument-hint: "[topic]"
 user-invocable: true
@@ -33,7 +33,7 @@ Create a one-page idea brief. Do not write an execution plan, do not edit code, 
    - Not Doing
    - Open Questions
    - Next: `/plan` or stop
-2. Save only if the user asks for a written brief. Use `.bdc/ideas/` for cross-project ideas or project `docs/ideas/` when the project already has that convention.
+2. Save only if the user asks for a written brief. Use `${BDC_HOME:-$HOME/.bdc}/ideas/` for shared ideas or project `docs/ideas/` when the project already has that convention.
 
 ## Output
 

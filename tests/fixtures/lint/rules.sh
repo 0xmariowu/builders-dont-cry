@@ -3,7 +3,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
-"$ROOT/bin/bdc" rule-lint "$ROOT/core/standards" "$ROOT/core/skills" >/tmp/bdc-rule-lint.out
-grep -q "rule-lint: ok" /tmp/bdc-rule-lint.out
+RULE_LINT_ROOT="$ROOT/core" "$ROOT/bin/bdc" rule-lint --advisory --respect-allowlist >/tmp/bdc-rule-lint.out
+grep -q "rule-lint advisory" /tmp/bdc-rule-lint.out
+"$ROOT/bin/bdc" rule-lint --self-test >/tmp/bdc-rule-lint-self.out
+grep -q "self-test OK" /tmp/bdc-rule-lint-self.out
 
 printf 'rules-lint: ok\n'

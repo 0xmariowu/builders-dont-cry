@@ -1,29 +1,157 @@
 #!/usr/bin/env bash
+# hook-health-check.sh — Verify hook dependencies and destructive-hook semantics.
+#
+# No args: warning-only dependency check for SessionStart/orchestrator.
+# --self-test: hard-fail semantic checks for settings.json and block-destructive.
+
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+warn() {
+  echo "[Health] WARNING: $*" >&2
+}
 
-required=(
-  runtime/dispatcher.sh
-  runtime/claude-code-hook.sh
-  runtime/maintenance-orchestrator.sh
-  core/scripts/block-destructive.sh
-  core/scripts/protect-files.sh
-  core/scripts/push-gate.sh
-  core/scripts/install-claude-hooks.sh
-  core/scripts/completion-claim-guard.sh
-  core/scripts/pr-events-flush.sh
-  core/scripts/pr-watch-auto-detect.sh
-)
+fail() {
+  echo "[Health] FAIL: $*" >&2
+}
 
-for rel in "${required[@]}"; do
-  if [ ! -x "$ROOT/$rel" ]; then
-    printf 'hook-health-check: missing executable %s\n' "$rel" >&2
-    exit 1
+check_dependencies_warning_only() {
+  local warnings=0
+
+  # Check pnpm (required by project build scripts)
+  if ! command -v pnpm &>/dev/null; then
+    warn "pnpm not found — project builds may fail"
+    warnings=$((warnings + 1))
   fi
-done
 
-"$ROOT/core/scripts/block-destructive.sh" --command "echo ok" >/dev/null
-"$ROOT/core/scripts/protect-files.sh" --path "src/app.txt" >/dev/null
+  # Check npx (post-edit typecheck dependency)
+  if ! command -v npx &>/dev/null; then
+    warn "npx not found — typecheck hook will fail"
+    warnings=$((warnings + 1))
+  fi
 
-printf 'hook-health-check: ok\n'
+  # Check node (all JS hooks depend on it)
+  if ! command -v node &>/dev/null; then
+    warn "node not found — JS hooks will fail"
+    warnings=$((warnings + 1))
+  fi
+
+  # Check jq because self-tests and several BDC scripts rely on it.
+  if ! command -v jq &>/dev/null; then
+    warn "jq not found — hook/settings semantic checks cannot run"
+    warnings=$((warnings + 1))
+  fi
+
+  # Check hook scripts exist (scripts referenced by settings.json and core dispatch).
+  for script in \
+    post-edit-combined.js \
+    push-gate.sh \
+    agent-routing-guard.sh \
+    bash-postuse-dispatcher.sh \
+    worktree-cleanup.sh \
+    orchestrator.sh \
+    session-resume-prompt.sh \
+    skill-trigger-hint.sh \
+    block-destructive.sh
+  do
+    if [ ! -f "${BDC_HOME:-$HOME/.bdc}/scripts/$script" ]; then
+      warn "$script not found"
+      warnings=$((warnings + 1))
+    fi
+  done
+
+  if [ "$warnings" -gt 0 ]; then
+    echo "[Health] $warnings warning(s) found. Some hooks may not work correctly." >&2
+  fi
+
+  return 0
+}
+
+check_settings_semantics() {
+  local settings="${BDC_HOME:-$HOME/.bdc}/settings.json"
+  if [ ! -f "$settings" ]; then
+    fail "settings.json not found"
+    return 1
+  fi
+  if ! command -v jq >/dev/null 2>&1; then
+    fail "jq is required for settings semantic check"
+    return 1
+  fi
+  if ! jq -e '
+    (.permissions.deny // []) as $deny
+    | ($deny | index("Read(**/.env)"))
+    and ($deny | index("Read(**/.env.*)"))
+    and ($deny | index("Read(~/.config/*secret*)"))
+    and ($deny | index("Read(**/*.pem)"))
+    and ($deny | index("Edit(**/.env)"))
+  ' "$settings" >/dev/null; then
+    fail "settings.json missing required permissions.deny secret rules"
+    return 1
+  fi
+
+  if ! jq -e '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[] | select((has("if") | not) and (.command | contains("block-destructive.sh")))' "$settings" >/dev/null; then
+    fail "settings.json missing full Bash PreToolUse blocker: matcher Bash + no if + block-destructive.sh"
+    return 1
+  fi
+}
+
+check_block_destructive_fixtures() {
+  local blocker="${BDC_HOME:-$HOME/.bdc}/scripts/block-destructive.sh"
+  if [ ! -x "$blocker" ]; then
+    fail "block-destructive.sh is missing or not executable"
+    return 1
+  fi
+
+  if printf '{"tool_input":{"command":"rm -rf /tmp/example-documents"}}\n' | bash "$blocker" >/tmp/hook-health-blocker-deny.out 2>&1; then
+    fail "block-destructive.sh allowed non-whitelisted rm -rf"
+    return 1
+  fi
+
+  if ! printf '{"tool_input":{"command":"rm -rf node_modules"}}\n' | bash "$blocker" >/tmp/hook-health-blocker-allow.out 2>&1; then
+    fail "block-destructive.sh blocked whitelisted node_modules cleanup"
+    return 1
+  fi
+
+  if printf '{"tool_input":{"command":"git push --force origin main"}}\n' | bash "$blocker" >/tmp/hook-health-force-deny.out 2>&1; then
+    fail "block-destructive.sh allowed git push --force"
+    return 1
+  fi
+
+  if ! printf '{"tool_input":{"command":"git push --force-with-lease origin main"}}\n' | bash "$blocker" >/tmp/hook-health-force-lease-allow.out 2>&1; then
+    fail "block-destructive.sh blocked git push --force-with-lease"
+    return 1
+  fi
+
+  if printf '{"tool_input":{"command":"psql -c '\''drop table users'\''"}}\n' | bash "$blocker" >/tmp/hook-health-sql-deny.out 2>&1; then
+    fail "block-destructive.sh allowed destructive SQL"
+    return 1
+  fi
+
+  if printf '{"tool_input":{"command":"pnpm run deploy"}}\n' | bash "$blocker" >/tmp/hook-health-deploy-deny.out 2>&1; then
+    fail "block-destructive.sh allowed deploy command"
+    return 1
+  fi
+
+  if ! printf '{"tool_input":{"command":"rg deploy ${BDC_HOME:-$HOME/.bdc}"}}\n' | bash "$blocker" >/tmp/hook-health-search-allow.out 2>&1; then
+    fail "block-destructive.sh blocked read-only deploy search"
+    return 1
+  fi
+}
+
+cmd_self_test() {
+  check_settings_semantics
+  check_block_destructive_fixtures
+  echo "[Health] self-test OK"
+}
+
+case "${1:-}" in
+  --self-test)
+    cmd_self_test
+    ;;
+  "")
+    check_dependencies_warning_only
+    ;;
+  *)
+    echo "usage: hook-health-check.sh [--self-test]" >&2
+    exit 2
+    ;;
+esac

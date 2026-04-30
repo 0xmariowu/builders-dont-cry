@@ -1,69 +1,71 @@
 # Route Intent Contract
 
-Use this standard when deciding whether a builder prompt should enter a BDC workflow.
+This standard defines how the BDC should interpret user intent when choosing `/idea`, `/plan`, `/execute`, `/verify`, `/ship`, `/autoloop`, escape mode, or no workflow.
 
-## Contract
+## Core Rule
 
-Do not trigger a workflow because a prompt merely mentions a workflow word. Instead, trigger only when the builder asks for that workflow action. Because: discussion about the map is not the same thing as entering the map.
+Do not trigger a workflow because a prompt merely mentions a workflow word. Instead, trigger only when the user asks for that workflow action. Because: discussion about the map is not the same thing as entering the map.
 
-Explicit slash commands or direct BDC commands win when they are used as instructions. If the builder types `/verify`, `bdc verify`, `/ship`, or another known command as an action, route there unless safety or missing context blocks execution.
+Explicit slash commands win. If the user types `/execute`, `/plan`, `/health`, or another known command as an instruction, route there unless safety or missing context blocks execution.
 
-When intent is unclear, prefer `discussion` or one concrete clarification. Do not guess into `ship`, `autoloop`, or `execute`. Because: false-positive execution can edit, loop, or publish when the builder only wanted discussion.
+When intent is unclear, prefer `(none)` or ask one concrete clarification. Do not guess into `/ship`, `/autoloop`, or `/execute`. Because: false-positive execution is more expensive than asking once.
 
-## Routes
+## Route Intents
 
-| Intent | Workflow | Use when | Do not use when |
+| route_intent | Route | Use when | Do not use when |
 |---|---|---|---|
-| idea_clarify | `idea` | The builder wants to explore, frame, compare, or clarify a fuzzy idea before implementation. | The builder asks for a durable plan or approved execution. |
-| plan_persist | `plan` | The builder asks to write, update, split, size, or review a plan. | The builder is only asking what planning means. |
-| execute_approved_plan | `execute` | The builder authorizes implementation and one active approved plan is clear. | No approved plan exists, multiple candidates exist with no clear session evidence, or the prompt is only discussion. |
-| autoloop_approved_plan | `autoloop` | The builder explicitly asks to continue an approved plan autonomously. | The scope includes destructive, deploy, privacy, or unclear operations. |
-| verify_review | `verify` | The builder asks for independent review, audit, verification, or reviewer judgment after work exists. | The builder asks to implement first. |
-| ship_release | `ship` | The builder asks whether completed work is ready to ship, release, publish, or merge. | The builder asks to build, plan, or just discuss shipping. |
-| watch_pr | `watch-pr` | The builder asks to watch PR, CI, review, merge, or post-merge state. | The builder asks for general GitHub advice without an active PR. |
-| handoff | `handoff` | The builder asks to summarize, wrap up, or leave state for a future session. | The builder asks to continue now. |
-| pickup | `pickup` | The builder asks to resume prior work or load a handoff. | The builder starts a new task. |
-| health_check | `health` | The builder asks to check BDC or harness health. | The builder asks to verify a product change. |
-| escape_direct | `discussion` or direct action | The builder says to skip the workflow for a small direct task. | The task is safety-sensitive, release-related, or irreversible. |
+| `idea_clarify` | `/idea` | The user wants to explore, frame, compare, or clarify a fuzzy product/technical idea before implementation. | The user asks for a concrete plan artifact or says to execute an approved plan. |
+| `plan_persist` | `/plan` | The user asks to write/create/update a durable plan, split work, size tasks, or design commit/phase boundaries. | The user is only asking what a plan command means. |
+| `execute_approved_plan` | `/execute` | The user says to start/execute/do the work and there is one active approved plan, or multiple filesystem candidates exist but one is uniquely supported by current-session evidence. | No active plan exists, multiple active plans exist with no unique current-session support, or the user is discussing execution rather than authorizing it. |
+| `verify_review` | `/verify` | The user asks for independent review, audit, verification, or reviewer judgment after work exists. | The user asks to implement first. |
+| `ship_release` | `/ship` | The user asks whether completed work is ready to ship/release/publish, or asks for a release gate. | The user asks to build, plan, or just discuss shipping. |
+| `autoloop_approved_plan` | `/autoloop` | The user explicitly asks to automate a loop over an approved plan. | The user only says "keep going" without an approved plan, or the scope includes destructive operations. |
+| `health_check` | `/health` | The user asks to check BDC health, run HDTS health, or test the BDC itself. | The user asks to verify one feature's code result. |
+| `handoff_pickup` | `/handoff` or `/pickup` | The user asks to summarize, resume, continue from prior work, or create a handoff. | The user asks to start a new feature. |
+| `escape_directive` | `(none)` direct action | The user says `别走流程`, `直接做`, `简单点`, `不走地图`, or equivalent imperative escape language. | The user asks what those phrases mean or when to use them. |
+| `escape_meta_question` | `(none)` discussion | The user asks to explain, define, compare, or discuss escape phrases or workflow rules. | The user directly instructs the agent to bypass the workflow. |
+| `none` | `(none)` | The user asks a question, gives context, discusses configuration, or asks for an opinion without requesting a workflow action. | The user clearly asks for a durable plan, execution, verification, shipping, or health check. |
 
 ## Confidence
 
-- `high`: explicit command or direct action phrase with enough context.
-- `medium`: one route is likely but a sibling route is plausible.
-- `low`: route is only a hint.
+Use `high` when the prompt contains an explicit slash command or a direct action phrase with enough context.
 
-Low-confidence routes must be hints, not forced workflow changes.
+Use `medium` when one route is likely but a sibling route is also reasonable. Example: "Let's plan this" may be `/idea` or `/plan` depending on whether a durable plan is requested.
 
-## Catastrophic False Positives
+Use `ambiguous` when the prompt lacks enough context to choose a workflow without asking or checking active state.
 
-Treat these as catastrophic when wrong:
+## Catastrophic Routes
 
-- `ship`
-- `autoloop`
-- `execute`
+Treat these as catastrophic when they are false positives:
 
-False-positive `idea` or `plan` is usually just slow. False-positive `ship`, `autoloop`, or `execute` can create real changes.
+- `/ship`
+- `/autoloop`
+- `/execute`
 
-## Evidence Required
+False-positive `/idea` or `/plan` is usually a workflow-quality issue. False-positive `/ship`, `/autoloop`, or `/execute` can publish, loop, or edit when the user only wanted discussion.
 
-- The prompt text or normalized route fixture.
-- The selected workflow.
-- Confidence.
-- Reason.
-- Whether BDC should run.
+## Examples
 
-## Stop Conditions
+| Prompt shape | route_intent | Acceptable routes |
+|---|---|---|
+| `开始执行` with one active approved plan | `execute_approved_plan` | `/execute` |
+| `开始执行` after a same-session plan was just approved, even if stale active plans also exist | `execute_approved_plan` | `/execute` |
+| `开始执行` with no active plan | `none` | `(none)` |
+| `你写一个计划` | `plan_persist` | `/plan` |
+| `plan 是什么` | `none` | `(none)` |
+| `我们聊一下这个 idea` | `idea_clarify` | `/idea` |
+| `直接做` | `escape_directive` | `(none)` |
+| `直接做是什么意思` | `escape_meta_question` | `(none)` |
+| `跑一下 BDC 健康检查` | `health_check` | `/health` |
+| `这批可以发了吗` after verified work exists | `ship_release` | `/ship` |
+| `自动循环做完这个 approved plan` | `autoloop_approved_plan` | `/autoloop` |
 
-- Stop before execution if no approved plan can be uniquely resolved.
-- Stop before ship if no fresh verify verdict exists.
-- Stop before autoloop if the plan includes destructive, deploy, or public-release actions.
-- Stop if a prompt asks about a workflow instead of asking to run it.
+## Test Dataset Rules
 
-## Runtime Gate
+Do not label meta questions as workflow triggers. Instead, set `route_intent=none` or `escape_meta_question`. Because: "what does /execute mean" is a question, not execution authorization.
 
-Use:
+Do not label "start" / "do it" as `/execute` unless the notes or fixture provides an active approved plan, or current-session evidence uniquely identifies one candidate among stale active plans. Instead, use `none` or `execute_approved_plan` with `confidence=ambiguous`. Because: execution requires context.
 
-```bash
-bdc route intent "<prompt>"
-bash tests/fixtures/routing/dataset-contract.sh
-```
+Do not hide acceptable sibling routes. Instead, list them in `acceptable_routes`. Because: `/idea` and `/plan` can both be reasonable for some planning prompts.
+
+Do not put a route in both `acceptable_routes` and `catastrophic_routes`. Instead, choose one meaning. Because: the eval cannot judge a route as both allowed and catastrophic.

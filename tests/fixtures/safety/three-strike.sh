@@ -5,21 +5,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-cat > "$tmp/events.jsonl" <<'JSONL'
-{"schema_version":1,"status":"failed","signature":"same-test"}
-{"schema_version":1,"status":"failed","signature":"same-test"}
-{"schema_version":1,"status":"passed","signature":"same-test"}
-JSONL
-"$ROOT/bin/bdc" three-strike --events "$tmp/events.jsonl" >/tmp/bdc-three-ok.out
-grep -q "three-strike-detector: ok" /tmp/bdc-three-ok.out
+export EXECUTE_STATE_DIR="$tmp/state"
+export THREE_STRIKE_PHASE_FILE="$tmp/three-strike.mode"
 
-cat >> "$tmp/events.jsonl" <<'JSONL'
-{"schema_version":1,"status":"failed","signature":"same-test"}
-JSONL
-if "$ROOT/bin/bdc" three-strike --events "$tmp/events.jsonl" >/tmp/bdc-three-bad.out 2>/tmp/bdc-three-bad.err; then
-  printf 'three-strike: expected third repeated failure to fail\n' >&2
+wid="fixture-worktree"
+cmd="pytest -q tests/example_test.py"
+
+"$ROOT/bin/bdc" three-strike "$wid" "$cmd" 1 2>"$tmp/err1"
+test ! -s "$tmp/err1"
+
+"$ROOT/bin/bdc" three-strike "$wid" "$cmd" 1 2>"$tmp/err2"
+test ! -s "$tmp/err2"
+
+if ! "$ROOT/bin/bdc" three-strike "$wid" "$cmd" 1 2>"$tmp/err3"; then
+  printf 'three-strike: detector should warn without blocking\n' >&2
   exit 1
 fi
-grep -q "stop repeated failure" /tmp/bdc-three-bad.err
+grep -q "three-strike" "$tmp/err3"
 
 printf 'three-strike: ok\n'

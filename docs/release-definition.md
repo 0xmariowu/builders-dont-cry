@@ -1,6 +1,6 @@
 # Release Definition
 
-BDC is releasable only when retained harness parity is proven and public artifacts are clean.
+BDC is releasable only when retained BDC parity is proven and public artifacts are clean.
 
 ## Release-Complete Means
 

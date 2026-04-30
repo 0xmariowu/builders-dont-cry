@@ -1,6 +1,6 @@
 # Plan Management Standards
 
-Loaded on demand by BDC planning, execution, and review workflows.
+> Extracted from global CLAUDE.md. Loaded on demand, not injected into every session.
 
 ## Plan Files
 
@@ -40,7 +40,7 @@ If `INDEX.md` contains duplicate rows for the same plan file, the **last row win
 ## File Structure
 
 ```
-.bdc/
+.claude/
   plans/
     INDEX.md              ← Plan directory (project, date, topic, status)
     {project}-{MMDD}-{topic}.md  ← Individual plans
@@ -51,22 +51,22 @@ If `INDEX.md` contains duplicate rows for the same plan file, the **last row win
   workflows/              ← Lifecycle workflow files (loaded on demand)
 ```
 
-## Path And Git Tracking
+## Path & Git Tracking (X2 decision, 2026-04-26)
 
-BDC execution can update a plan checkbox when a step passes. For the strongest audit trail, active plan files should be git-tracked in the same repository as the code they govern. If the plan file is local-only or ignored, execution must say so instead of claiming the commit contains the plan update.
+**Background**: cross-model baseline (Haiku 4.5 + Opus 4.7) both showed skill description = 0/3 trigger rate. `/execute` (legacy name `/execute-plan` retired 2026-04-26) honors SKILL.md Step 7 atomic commit (code + plan flip in the same commit) for traceability / rollback / bisect. This requires plan files to be **git-tracked**, otherwise the flip stays in working tree alone with no audit trail.
 
 **Default**: `<project>/.bdc/plans/*.md` is git-tracked; `_archive/` subdirectory stays ignored.
 
 **.gitignore template**:
 
 ```gitignore
-# Most projects (allow-by-default .gitignore that ignores .bdc/):
-.bdc/
+# Most projects (allow-by-default .gitignore that ignores .claude/):
+.claude/
 !.bdc/plans/
 !.bdc/plans/**
 .bdc/plans/_archive/
 
-# Deny-by-default whitelist ($BDC_HOME/ itself):
+# Deny-by-default whitelist (${BDC_HOME:-$HOME/.bdc}/ itself):
 !plans/
 !plans/*.md
 plans/_archive/
@@ -74,10 +74,9 @@ plans/_archive/
 
 **Lifecycle**:
 
-1. Create plan file in `.bdc/plans/<project>-<MMDD>-<topic>.md`.
-2. Each completed step flips `- [ ]` to `- [x]`.
-3. When the plan file is tracked, commit the code change and checkbox flip together.
-4. When the plan is complete or abandoned, move it to `.bdc/plans/_archive/` if the project uses an archive.
+1. Create plan file in `.bdc/plans/<owner>-<MMDD>-<topic>.md` — auto git-tracked
+2. Each step done → flip `- [ ]` → `- [x]` → **atomic commit** (code + plan flip in same commit, per `/execute` SKILL.md Step 7)
+3. Plan fully done OR abandoned → `mv` to `.bdc/plans/_archive/` (drops out of git tracking)
 
 **Why `_archive/` stays ignored**: archived plans are reference material, not active history. Keeping them out of git history avoids churn — the plan's full life is in git up to the point it's archived; after that it's reference-only on disk.
 
@@ -85,15 +84,15 @@ plans/_archive/
 
 | Plan owner | Path | Reason |
 |---|---|---|
-| Project-level | `<repo>/.bdc/plans/` | Code and plan can be committed together |
-| Harness self-modification | `$BDC_HOME/.bdc/plans/` | Harness-owned work stays with the harness |
-| Cross-project / global | `$BDC_HOME/.bdc/plans/` with `cross-` or `global-` prefix | No single project repo owns it |
+| Project-level (modifies a specific `~/Projects/X`) | `~/Projects/X/.bdc/plans/` | Atomic commit = code (in that repo) + plan flip (in same repo) |
+| BDC (modifies `${BDC_HOME:-$HOME/.bdc}/`) | `${BDC_HOME:-$HOME/.bdc}/plans/` | Same atomic property within ${BDC_HOME:-$HOME/.bdc}/ |
+| Shared / global (no single owner) | `${BDC_HOME:-$HOME/.bdc}/plans/` (use `shared-` / `global-` prefix) | No project repo owns it; ${BDC_HOME:-$HOME/.bdc} is the BDC home |
 
-**Existing-repo migration**: each repo needs a one-time `.gitignore` whitelist + initial import of active plans. Track rollout state in the project, not in this standard.
+**Existing-repo migration**: each repo needs a one-time `.gitignore` whitelist + initial import of active plans. Keep the rollout list in local BDC handoff state, not in the public repo.
 
-## For Projects with Harness
+## For Projects with BDC
 
-Projects using harness engineering also have `docs/exec-plans/` for durable execution plans:
+Projects using BDC engineering also have `docs/exec-plans/` for durable execution plans:
 - `.bdc/plans/` = session-level working plans (short-lived)
 - `docs/exec-plans/` = durable project plans (version-controlled history)
 
@@ -162,7 +161,7 @@ Conditionally required table:
 
 ### Role Label Convention
 
-Each Step ends with `— <role>` to mark the executor. **Plans specify role only, never a specific model version** (model upgrades only touch `$BDC_HOME/standards/model-router.md`; plans stay permanent). The execution-time display contract (the `▶` chat line shown to the builder) is defined in `model-router.md § Display Contract` — do not duplicate it here.
+Each Step ends with `— <role>` to mark the executor. **Plans specify role only, never a specific model version** (model upgrades only touch `${BDC_HOME:-$HOME/.bdc}/standards/model-router.md`; plans stay permanent). The execution-time display contract (the `▶` chat line shown to builder) is defined in `model-router.md § Display Contract` — do not duplicate it here.
 
 7 fixed roles (based on empirical 30-day commit verb data: fix 22 / chore 19 / docs 14 / feat 8):
 
@@ -244,16 +243,16 @@ Rules:
 - {question}
 ```
 
-### Required field: `> Target root:`
+### Required field: `> Target root:` (v8 Bug 3)
 
 **Every plan MUST include a `> Target root: <absolute path>` line near the top, before the first `## ` heading.** This is the repo root where the plan's code changes will land. Examples:
-- `> Target root: <absolute target root>`
-- `> Target root: <harness root>` (for harness self-modification)
-- `> Target root: <absolute target root>`
+- `> Target root: <repo>`
+- `> Target root: <agent-home>` (for BDC self-modification)
+- `> Target root: <repo>`
 
-`/execute` reads this through the BDC step-packet runtime to scope step packets and executor working directories. Path must be resolvable by `git -C <path> rev-parse --show-toplevel`.
+`/execute` reads this via `bash ${BDC_HOME:-$HOME/.bdc}/scripts/step-packet.sh read --plan <plan>` to scope step packets and Codex `-C` invocations. Path must be resolvable by `git -C <path> rev-parse --show-toplevel`.
 
-**Parser rule**: only the first `> Target root:` line in the **plan-top region** (above the first `## ` heading) is recognized. Example rows inside `## ` sections are intentionally NOT picked up — this lets the file mention `> Target root:` in spec/example markdown without polluting parsing.
+**Parser rule** (step-packet.sh extract_target_root): only the first `> Target root:` line in the **plan-top region** (above the first `## ` heading) is recognized. Example rows inside `## ` sections are intentionally NOT picked up — this lets the file mention `> Target root:` in spec/example markdown without polluting parsing.
 
 `plan-lint.sh` enforces this field's presence and resolvability.
 
@@ -320,7 +319,7 @@ Agents may only change passes / checkbox state. They may not change requirement 
 
 ### 6. Reviewer sign-off
 
-Before issuing a plan, run it through a review-capable agent. Checks: contradictions, missing dependencies, over-engineering, verifiability of test steps. Review findings are appended to the plan's decision log.
+Before issuing a plan, run it through feature-dev:code-reviewer. Checks: contradictions, missing dependencies, over-engineering, verifiability of test steps. Review findings are appended to the plan's decision log.
 
 **Why:** The plan is the highest-leverage document — one wrong plan wastes an entire execution session. [Boris Tane]
 
@@ -374,8 +373,8 @@ write code → write tests → run verify command → all pass → commit code �
 
 > When adding a function, class, or file, the verify command must be `pytest` / `npm test` / `xcodebuild test`; tests are included in the same Step (code + tests delivered together). Split into a separate test Step only when the test volume is large enough to warrant independent tracking.
 
-- ❌ `S1: add parse_event_log() ← verify: grep "def parse_event_log" loader.py` — grep does not prove the logic is correct
-- ✅ `S1: add parse_event_log() + unit tests ← verify: pytest tests/unit/test_loader.py -x -q`
+- ❌ `S1: add load_experience_summary() ← verify: grep "def load_experience" loader.py` — grep does not prove the logic is correct
+- ✅ `S1: add load_experience_summary() + unit tests ← verify: pytest tests/unit/test_loader.py -x -q`
 
 Exception: pure config changes (json/yaml/env), pure documentation changes, pure dead-code removal — grep/exit code verify is acceptable.
 

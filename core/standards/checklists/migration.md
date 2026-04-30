@@ -1,6 +1,6 @@
 # Migration Checklist
 
-Local the builder harness overlay. Use with `[deprecation]`, schema changes, file-format changes, data moves, or backward-compatibility work.
+Local builder BDC overlay. Use with `[deprecation]`, schema changes, file-format changes, data moves, or backward-compatibility work.
 
 ## Required Questions
 

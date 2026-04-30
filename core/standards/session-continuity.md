@@ -16,7 +16,7 @@ Do not auto-load large handoff files just because they exist. Instead, use `/pic
 
 ## Handoff
 
-Use `/handoff` when a session with code, config, harness, or planning changes is ending.
+Use `/handoff` when a session with code, config, BDC, or planning changes is ending.
 
 The handoff should record:
 

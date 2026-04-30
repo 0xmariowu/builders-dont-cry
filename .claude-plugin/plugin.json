@@ -1,0 +1,13 @@
+{
+  "name": "builders-dont-cry",
+  "description": "Proof-driven agent harness for indie AI builders: idea, plan, execute, verify, watch PRs, ship, handoff, and pickup.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Builders Don't Cry"
+  },
+  "homepage": "https://github.com/0xmariowu/builders-dont-cry",
+  "repository": "https://github.com/0xmariowu/builders-dont-cry",
+  "license": "MIT",
+  "skills": "./core/skills",
+  "commands": "./.claude/commands"
+}

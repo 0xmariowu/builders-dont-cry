@@ -15,7 +15,7 @@ git -C "$tmp" commit -m "Initial fixture" >/dev/null
 mkdir -p "$tmp/.bdc/plans"
 
 plan="$tmp/.bdc/plans/only.md"
-sed "s#target_root: .#target_root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
+sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
 
 if "$ROOT/bin/bdc" plan resolve --root "$tmp" >/tmp/bdc-plan-resolve-empty.out 2>/tmp/bdc-plan-resolve-empty.err; then
   printf 'resolver: expected no approved plan failure\n' >&2

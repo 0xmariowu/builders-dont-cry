@@ -30,6 +30,7 @@ fi
 "$ROOT/core/scripts/plan-review.sh" check --plan "$plan" >/dev/null
 packet_path="$("$ROOT/core/scripts/step-packet.sh" write --plan "$plan" --step "$step")"
 "$ROOT/core/scripts/project-gate-preflight.sh" --packet "$packet_path" >/dev/null
+"$ROOT/core/scripts/scope-check.sh" --phase pre --packet "$packet_path" >/dev/null
 
 python3 - "$ROOT" "$plan" "$step" "$packet_path" <<'PY'
 import json
@@ -49,8 +50,9 @@ packet = json.loads(packet_path.read_text(encoding="utf-8"))
 target_root = Path(packet["target_root"]).resolve()
 
 line = ""
+bare_step = step.split(".", 1)[1] if "." in step else step
 for candidate in text.splitlines():
-    if re.search(rf"- \[[ xX]\]\s+{re.escape(step)}\b", candidate):
+    if re.search(rf"- \[[ xX]\]\s+{re.escape(step)}\b", candidate) or re.search(rf"- \[[ xX]\]\s+{re.escape(bare_step)}:", candidate):
         line = candidate
         break
 
@@ -58,12 +60,12 @@ if not line:
     print(f"execute: step not found: {step}", file=sys.stderr)
     sys.exit(1)
 
-verify_match = re.search(r"Verify:\s*`([^`]+)`", line)
+verify_match = re.search(r"(?:Verify:|← verify:)\s*`?([^`—]+)`?", line, re.I)
 if not verify_match:
     print(f"execute: step missing backtick verify command: {step}", file=sys.stderr)
     sys.exit(1)
 
-command = verify_match.group(1)
+command = verify_match.group(1).strip()
 started = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 result = subprocess.run(
     command,
@@ -111,10 +113,10 @@ if result.returncode != 0:
 scope = subprocess.run(
     [
         str(repo_root / "core/scripts/scope-check.sh"),
+        "--phase",
+        "post",
         "--packet",
         str(packet_path),
-        "--allow",
-        str(plan),
     ],
     stdout=subprocess.PIPE,
     stderr=subprocess.PIPE,
