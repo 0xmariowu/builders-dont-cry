@@ -8,7 +8,7 @@ Builders Don't Cry (BDC) is a proof-driven agent harness for indie AI builders w
 
 You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced, resumable, and ready to ship.
 
-**中文快速入口:** [痛点](#why-this-exists) · [流程图](#workflow-map) · [安装](#install) · [每步用哪些 Skills](#workflow-skills) · [核心命令](#commands) · [目录结构](#project-structure) · [Claude/Codex/Cursor](#host-support) · [安全发布](#public-safety-promise)
+[中文](README.zh-CN.md) · [Install](#install) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support) · [Safety](#public-safety-promise)
 
 ## Why This Exists
 
