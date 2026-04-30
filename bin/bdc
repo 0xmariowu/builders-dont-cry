@@ -32,6 +32,7 @@ Usage:
   bdc plan interface-check <plan>
   bdc plan goal-check --root <path> --plan <plan>
   bdc project-gate --root <path>
+  bdc push-gate --root <path>
   bdc scope-check --packet <step-packet.json>
   bdc completion-claim --root <path> --claim <text>
   bdc progress --root <path> [--json]
@@ -45,6 +46,7 @@ Usage:
   bdc prompt-passing --snippet <shell>
   bdc three-strike --events <jsonl>
   bdc hook-health
+  bdc install-claude-hooks --settings <path>
   bdc skill-delete-guard [root]
   bdc projection-hygiene [root]
   bdc rule-lint [paths...]
@@ -72,8 +74,9 @@ Usage:
   bdc pr-events-flush [--root <path>]
   bdc pr-watch-daemon [watch-pr daemon args]
   bdc pr-watch-stop <ignore|unignore|cleanup>
-  bdc pr-watch-service <start|stop|status>
+  bdc pr-watch-service <start|stop|status|install|uninstall>
   bdc pr-webhook --repo <owner/name> --pr <n> --event <type>
+  bdc pr-webhook-setup --repo <owner/name> --url <https-url>
   bdc route <intent|skill-hint|model|agent-guard>
   bdc init [path]
   bdc help
@@ -158,6 +161,9 @@ YAML
   project-gate)
     exec "$ROOT/core/scripts/project-gate-preflight.sh" "$@"
     ;;
+  push-gate)
+    exec "$ROOT/core/scripts/push-gate.sh" "$@"
+    ;;
   scope-check)
     exec "$ROOT/core/scripts/scope-check.sh" "$@"
     ;;
@@ -196,6 +202,9 @@ YAML
     ;;
   hook-health)
     exec "$ROOT/core/scripts/hook-health-check.sh" "$@"
+    ;;
+  install-claude-hooks)
+    exec "$ROOT/core/scripts/install-claude-hooks.sh" "$@"
     ;;
   skill-delete-guard)
     exec "$ROOT/core/scripts/skill-delete-guard.sh" "$@"
@@ -274,6 +283,9 @@ YAML
     ;;
   pr-webhook)
     exec "$ROOT/core/scripts/pr-webhook-server.py" "$@"
+    ;;
+  pr-webhook-setup)
+    exec "$ROOT/core/scripts/pr-webhook-setup.sh" "$@"
     ;;
   route)
     sub="${1:-}"

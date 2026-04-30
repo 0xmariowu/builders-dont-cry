@@ -13,6 +13,10 @@ This repo has public artifacts and executable proof for every retained release-b
 - execute evidence
 - bounded autoloop
 - deep verify subreports
+- native verify agents
+- full persona contracts
+- Claude Code hook installer
+- Claude Code plugin hook package
 - ship freshness gate
 - handoff identity stamp
 - pickup selection loop
@@ -20,6 +24,7 @@ This repo has public artifacts and executable proof for every retained release-b
 - PR watch daemon mock path
 - PR auto-remediation routing
 - host projections
+- project-local native skills, commands, and agents
 - host plugin dist build
 - project installer
 - quick no-spend doctor
@@ -60,6 +65,9 @@ This repo has public artifacts and executable proof for every retained release-b
 - maintenance orchestrator
 - PR watch daemon
 - PR auto-register
+- PR auto-detect from push and PR create hooks
+- PR watch service installer
+- PR webhook setup dry-run/apply gate
 - PR backfill
 - PR event dashboard
 - post-merge watch
@@ -82,6 +90,7 @@ This repo has public artifacts and executable proof for every retained release-b
 - deterministic harness test suite
 - rule lint
 - cross-host shared anchors
+- public standards for rule-writing, skill frontmatter, public repos, information routing, worktrees, and harness config
 - e2b maintainer validation
 - release artifact scan
 

@@ -1,226 +1,215 @@
 ---
 name: execute
-description: Use when the builder says 开始做 / 做吧 / 执行 / go / start / 跑起来 / 走起 / execute / execute-plan and an approved `.bdc/plans/*.md` exists; execute plan steps with verify evidence, scope checks, commits, and checkbox progress. Skip if no plan exists, pure Q&A, or a trivial one-off change.
+description: Execute an approved `.bdc/plans/*.md` plan with atomic steps, model-router dispatch, scope checks, progress dashboard updates, fresh verification evidence, and stop conditions. Use when the builder says go, start, execute, continue, 开始做, 做吧, 执行, or equivalent and an approved plan exists.
 ---
 
-# execute — Execute plan steps with dispatch and verification
-
-## Step 0: Escape Hatch
-
-If the builder says `别走流程`, `直接做`, `简单点`, or `不走地图`, do not force `/execute`. Acknowledge once and do the smallest direct action.
-
-Exception: do not bypass safety gates for destructive changes, secret access, public upload, deploy, database migration, force push, or irreversible writes.
-
-## Step 0.5: Project Goal Check
-
-If `PROJECT_GOAL.md` exists in the target root, read it before execution. If the approved plan conflicts with `current_phase`, `exit_criteria`, or `out_of_scope`, stop and ask whether to update the goal or return to `/plan`. Do not edit `PROJECT_GOAL.md` automatically.
+# execute
 
 ## Contract
 
-Each invocation:
-1. Find candidate plans via `bdc plan resolve` — resolver scans repo `.bdc/plans/` ∪ `$BDC_HOME/plans/`, applies INDEX-status / mtime / unfinished-checkbox filters. If multiple filesystem candidates appear, resolve from current-session evidence before asking: explicit plan path/name in the prompt, the plan just created/reviewed/approved in this session, a current-plan cursor if present, current repo target root, or a clear project/topic match. If one candidate is uniquely supported, use it and state the reason. Ask the builder only when no unique candidate remains after session-context resolution, or when the next action is destructive/irreversible.
-2. Read the plan header + the first unchecked `- [ ] Step`
-3. Look up `<role>` in `core/standards/model-router.md` and dispatch accordingly
-4. Run the verify command to collect evidence
-5. Pass → commit → change `- [ ]` to `- [x]` in the plan → move to the next Step
-6. Fail → root cause (agent instructions § Debugging) → retry once with the same role → if still failing, escalate to Opus or report to the builder
+`execute` runs approved plan steps. It does not redesign the plan.
 
-## Iron Law
+Each step must stay inside its approved scope, produce fresh evidence, update progress state, and stop when the plan's boundaries no longer hold.
 
+## When To Use
+
+Use this workflow when:
+
+- the builder approved a BDC plan
+- the builder asks to start, continue, run, or execute the approved work
+- an active plan can be resolved from session context or `.bdc/plans/`
+- the next step has an executable verify command
+
+Do not use it for pure Q&A, unapproved plans, or tiny direct edits where the builder explicitly skipped BDC flow and no safety gate applies.
+
+## Escape Hatch
+
+If the builder explicitly says to skip the workflow, do the smallest direct action. Still enforce destructive, privacy, release, secret, external-state, and public-publish gates.
+
+## Project Goal Check
+
+If `PROJECT_GOAL.md` exists in the target root, read it before execution. Stop when the approved plan conflicts with the current phase, exit criteria, out-of-scope items, owner decisions, or current risks.
+
+Do not edit `PROJECT_GOAL.md` automatically during execution.
+
+## Plan Resolution
+
+Resolve the active plan with:
+
+```bash
+bdc plan resolve --root <target-root>
 ```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
 
-Before claiming a Step is complete, **in this message**, you must have run the verify command and seen the output. These 6 excuses are all invalid:
+If multiple candidates exist, use session evidence before asking:
 
-| Excuse | Reality |
-|---|---|
-| "Should pass now" | Run the command and check the output |
-| "I'm confident" | Confidence ≠ evidence |
-| "Linter passed" | Linter does not check compilation / tests |
-| "Codex returned success" | Verify independently |
-| "Just this once" | No exceptions |
-| "Previous run passed" | Did you run it this time? If not, it hasn't passed |
+- explicit plan path or name in the prompt
+- plan just created, reviewed, or approved in this session
+- current-plan cursor
+- matching target root
+- matching project/topic
+- most recent unfinished approved plan
 
-## You Do Not Write Code
-
-**You (Claude) only do orchestration.** Production code must be dispatched to Codex (by role):
-- Modifying `.py` `.ts` `.tsx` `.js` `.jsx` `.go` `.rs` `.swift` or other code files → dispatch
-- Writing or modifying tests → dispatch
-- Refactoring → dispatch
-
-**Exceptions (you handle directly)**:
-- `.md` `.yaml` `.toml` `agent instructions` `settings.json` and other config / docs / behavior-rule files
-- Single-line typo fixes
-- Fallback when Codex fails 2 consecutive times on the same task
+Ask the builder only when no unique candidate remains or the next action is destructive or irreversible.
 
 ## Per-Step Loop
 
-For the test/implementation cycle inside a coding step, load `references/tdd-cycle.md`.
-For test fan-out decisions, load `references/test-fanout.md`.
-Do not create a standalone /tdd skill; TDD is part of `/execute` step execution. Because: splitting it out lets execution bypass RED/GREEN discipline.
+For each unchecked step:
 
-## Tag References
-
-When a plan step carries a tag, load the matching reference before dispatch:
-
-| Tag | Reference |
-|---|---|
-| `[source-driven]` | `core/standards/source-driven-development.md` |
-| `[security-sensitive]` | `core/standards/checklists/security.md` |
-| `[interface]` | `core/standards/interface-design.md` |
-| `[adr]` | `core/standards/checklists/adr-lite.md` |
-| `[deprecation]` | `core/standards/checklists/migration.md` |
-| `[simplify-required]` | `core/standards/checklists/simplification.md` |
-| `[debug-required]` | `core/standards/debugging.md` |
-
-Do not invent new tags during execution. Because: tags are plan-time contracts.
-
-## Review Obligations From Tags
-
-- `[debug-required]` creates a review obligation: require RED evidence before implementation, or record why RED is impossible.
-- `test-engineer` review obligation checks RED evidence, weak oracle risk, and whether the lowest useful test level was chosen.
-- `[security-sensitive]` creates a review obligation: run or schedule targeted `/verify --deep` security review with `verify-security-auditor` before `/ship`.
-- `[interface]` creates a review obligation: code review must check downstream contract compatibility in `/verify`.
-
-```
-1. Read next `- [ ] <action> ← verify: <cmd> — <role>` from plan
-2. Look up <role> in core/standards/model-router.md to determine who to dispatch to
-3. Output the **progress dashboard** — three required parts every step:
-   (a) **TodoList block** — at /execute start TaskCreate one task per plan `- [ ]` step (subjects plain text, no markdown). Per-step TaskUpdate status pending→in_progress→completed. Subject template: `<step id> <step description> — <Model>/<Role> · <duration> · <result> [⚠ <exception>]`. `<Model>` MUST include version/tier; bare names rejected.
-   (b) **chat header** above TodoList: `` `[N/M · X%]` · 当前 `<step id> <step description>` ``.
-   (c) **▶ chat dispatch line** below TodoList: `` ▶ `<step id> <step description>` · `<Model>/<Role>` · 业务: <plain Chinese> ``.
-   Full template + worked example: `references/progress-dashboard.md`.
-4. **Stopwatch start**: run `date +%s` via Bash, echo the value in chat (`▶ <step> 起点 t=<epoch>`). This is the only reliable source of truth for `<duration>`.
-5. **Pre-Codex setup** (v8 Bug 1+2 — required before dispatch):
-   a. Write step packet:
-        `bdc step-packet write --plan <plan> --step <combined_step_id>`
-
-        **`<combined_step_id>` MUST be `F<NNN>.S<n>`** (zero-padded feature id + dot + step id),
-        e.g. `F001.S1` / `F002.S3` — combined from the `### F00N: ...` Feature header and the
-        `- [ ] S<n>` step within. Per-step expected_files / oracle_source / falsify tables are
-        keyed by this form. **DO NOT** pass bare `S1` — `bdc step-packet` rejects bare
-        step ids before packet write, because a bare id cannot map feature-scoped expected_files.
-        See `standards/plan-management.md § Combined Step ID format` (v8 round-2 P0#2).
-        (this writes $BDC_HOME/state/step-<wid>.json with target_root + worktree_id + expected_files + oracle_source)
-   b. Pre-Codex snapshot (R1 — Codex 写文件不走 Edit/Write hook,必须 /execute 自己拍快照):
-        `bdc scope-check --packet <packet>`
-   c. Read oracle_source from plan if test step → inject into Codex prompt Context (truncated per v8 plan §B.4)
-
-6. Dispatch (prompt MUST be passed via single-quoted heredoc — see model-router.md § Prompt Passing; never via `"<prompt>"` double-quoted arg).
-   **All Codex commands MUST include `-C "$TARGET_ROOT"`** (v8 Bug 3 — read TARGET_ROOT from packet via `jq -r .target_root <packet>` or from plan via `bdc step-packet read --plan <plan>`):
-     coding         → codex exec -m gpt-5.5 -c model_reasoning_effort=xhigh -C "$TARGET_ROOT" - <<'CODEX_EOF' … CODEX_EOF
-       - **Test-code subtype**: if behavior is already chosen, oracle_source is present, and the task is only generating tests, route to Spark and follow `references/test-fanout.md`. Main orchestration owns behavior judgment; Spark writes test code only.
-     chore / docs   → codex exec -C "$TARGET_ROOT" - <<'CODEX_EOF' … CODEX_EOF   (default Spark)
-     research       → Agent tool model: "sonnet" subagent_type: "Explore"
-     batch          → mcp__lmstudio__generate + json_schema
-     review         → spawn review-capable agent using the strongest available reviewer
-     orchestration  → handle directly
-7. **Post-Codex checks** (v8 Bug 1+2 — Codex output not covered by hooks, must run explicitly):
-   a. Post-Codex snapshot + scope check:
-        `bdc scope-check --packet <packet>`
-        (writes scope_check evidence event; for `atomic-plan-core-v1` with non-empty `expected_files`, exit 3 means out-of-scope files were touched → stop before verify, commit, or checkbox flip. Legacy/empty-scope packets remain advisory.)
-   b. **Explicit typecheck/format** (DO NOT rely on PostToolUse hook — hook only catches direct Claude Edit/Write/MultiEdit, not Codex):
-        - python: `ruff check $TARGET_ROOT 2>&1 || true; mypy $TARGET_ROOT 2>&1 || true`
-        - typescript: `cd $TARGET_ROOT && npx tsc --noEmit 2>&1 || true`
-        - swift: `swift build --package-path $TARGET_ROOT 2>&1 || true`
-   c. Run the plan's verify command and capture output
-   d. Write evidence: `record the verify result in `.bdc/evidence/evidence.jsonl``
-7. **Stopwatch end**: run `date +%s` again, subtract the start epoch, format as `XmYs` (e.g. 138 → `2m18s`), TaskUpdate the subject's `<duration>` field with this value
-8. exit 0 + expected output → fill `<result>` = `通过`, TaskUpdate subject + flip status to completed → next step
-   otherwise → fill `<result>` = `失败`, root cause (agent instructions § Debugging) → retry once with same role (mark `⚠ 重试 1 次`)
-            → still failing → escalate to Opus (mark `⚠ 升级 Opus 4.7`) or report to the builder
-9. **Re-echo header**: after every TaskUpdate (status flip OR subject change), echo a fresh chat header line: `` `[N/M · X%]` · 当前 `<step id> <step description>` ``. No silent TaskUpdate — header echo is required pairing.
-10. verify passes → atomic commit (codex's code + plan flip together via commit-commands:commit) → Edit plan to change `- [ ]` to `- [x]`
-11. Next Step
-
-**Note on commit scope**: before claiming the commit is atomic over both code and plan, runtime-check whether the plan file is actually tracked in the repo: `git ls-files --error-unmatch <plan-file> >/dev/null 2>&1`. If exit 0, the plan is tracked → atomic commit covers code + plan flip. If exit non-zero, the plan is not tracked (e.g. an unwhitelisted `.bdc/plans/` in some project repo, or codex wrote to `/tmp/`) → still flip the checkbox, but commit covers code changes alone and the wording must reflect that. Do not assume atomicity without the runtime check.
-```
-
-## Codex Prompt Template
-
-Wrap the prompt in a single-quoted heredoc + `-` arg. zsh leaves backticks / `$vars` / `\` alone inside `<<'…'`, so plan code blocks and YAML schemas survive intact.
-
-**v8 Bug 3 修订**:Codex must run with `-C "$TARGET_ROOT"` (read from packet:`TARGET_ROOT=$(jq -r .target_root <packet>)`). This pins Codex to the plan's declared `Target root` instead of inheriting the harness `pwd`.
+1. Read the step, expected scope, verify command, oracle source, and stop condition.
+2. Resolve the role through `core/standards/model-router.md`.
+3. Register or update the progress dashboard.
+4. Write a step packet:
 
 ```bash
-TARGET_ROOT=20 20 12 61 79 80 81 33 98 100 204 250 395 398 399 400 701jq -r .target_root <packet>)
-
-codex exec -m gpt-5.5 -c model_reasoning_effort=xhigh -C "$TARGET_ROOT" - <<'CODEX_EOF'
-<task action description from plan>
-
-Constraints:
-- Files in scope: <inferred from plan's Per-step expected_files (target-root-relative)>
-- Must pass: <plan's verify cmd>
-- Run verify yourself after making changes
-- If verify fails, root-cause and fix — maximum 2 rounds
-- Do not modify files unrelated to this task. Because: `/execute` scope evidence treats unrelated writes as atomic-boundary failures.
-
-Return: diff summary + verify output
-CODEX_EOF
+bdc step-packet write --plan <plan> --step <combined-step-id>
 ```
 
-## Fallback
+5. Run the pre-change scope check:
 
-| Failure case | Response |
-|---|---|
-| `codex exec -m gpt-5.5` 429 rate limit | Switch to default Spark: `codex exec - <<'CODEX_EOF' … CODEX_EOF` (separate quota; same heredoc form, drop only `-m gpt-5.5`) |
-| Codex fails 2 consecutive times on same task | Escalate to Opus / current Claude session takes over. `codex:rescue` is opt-in only — do not auto-fall back to it (it leaves `--model` unset and silently downgrades coding tasks to Spark). |
-| Verify command itself is wrong (plan bug) | Stop and report to the builder — do not fix the verify to fool yourself |
-| MCP channel schema error | Switch to Bash `codex exec` |
+```bash
+bdc scope-check --packet <packet>
+```
 
-## Done Definition (8 steps per Step — v8 Bug 2 修订)
+6. Dispatch implementation using the configured executor for the role.
+7. Run explicit format, typecheck, lint, or build checks relevant to changed files.
+8. Run the plan's verify command.
+9. Run the post-change scope check.
+10. Record evidence.
+11. If verification passes, update the plan checkbox and commit when the project workflow allows.
+12. If verification fails, root-cause once, retry within the same scope, then escalate or stop.
 
-1. Pre-Codex: write step packet + pre snapshot (`bdc step-packet write` + `execute-scope-check.sh --phase pre`)
-2. Dispatch Codex with `-C "$TARGET_ROOT"` to write code (or write docs yourself)
-3. Post-Codex: snapshot + scope check (`execute-scope-check.sh --phase post`). For `atomic-plan-core-v1` with non-empty `expected_files`, exit 3 means out-of-scope files were touched → stop before verify, commit, or checkbox flip. Legacy/empty-scope packets remain advisory.
-4. **Explicit typecheck/format/lint** (DO NOT trust hook auto-run for Codex output — hook only catches direct Claude Edit/Write/MultiEdit). Run `ruff` / `tsc --noEmit` / `swift build` etc. manually based on language.
-5. plan's verify command exits 0 (write `verify_finished` evidence event)
-6. `git commit` atomic (commit-commands:commit)
-7. plan Edit `- [ ]` → `- [x]` + `bdc step-packet clean` to remove state file
-8. Next Step
+## Dispatch Rules
 
-**v8 Bug 2 explanation**: PostToolUse hook on Edit/Write/MultiEdit (post-edit-combined.js) does NOT fire for `codex exec` file writes — Codex writes through its own process, not Claude Code's tool layer. Old wording "typecheck / lint passes (hook auto-runs)" was false; quality checks were silently skipped on every Codex-driven step. v8 makes them explicit.
+Plans use roles. Hosts map roles to executors.
 
-## Anti-patterns
+- `coding`: implementation, refactor, bug fix, or test code
+- `docs`: README, docs, standards, and prompt contracts
+- `chore`: mechanical maintenance
+- `research`: read-only exploration
+- `review`: read-only review
+- `batch`: independent small outputs
+- `orchestration`: coordination and final synthesis
 
-- Do not claim a Step is complete without running verify. Because: completion claims must be backed by fresh evidence.
-- Do not write `.py` `.ts` or other code files yourself (must dispatch to Codex). Because: `/execute` keeps Claude as orchestrator and Codex as code writer.
-- Do not escalate to Opus after only 1 Codex failure (retry first). Because: one retry catches transient prompt or environment misses without spending the judgment model.
-- Do not skip a plan Step because it "looks obviously fine". Because: unchecked steps break the plan's audit trail.
-- Do not combine multiple Steps into one commit. Because: combined commits violate atomicity and make rollback coarse.
-- Do not check off a Step when verify "looks like it passed" — must have exit 0 + expected output. Because: visual output without exit-code evidence is not a reliable gate.
-- Do not fan-out Spark agents across cycles in the same vertical slice. Because: parallel cycles turn TDD into horizontal slicing. Fan-out is allowed only for already-decided test cases with an external oracle_source. See `references/test-fanout.md`.
-- Do not modify a test's expectation after implementation exists to make it pass (anti-adaptation-loop). Because: adapting the oracle to the implementation destroys the RED signal. Fix the implementation or restart from a new externally sourced RED.
-- Do not skip the progress dashboard in Step 3. Because: the builder needs live visual state, business-language dispatch, and current percentage in the same step window. Required parts: (a) TaskCreate registers all plan steps as TodoList tasks **on session start** (subject = plain text, NO markdown — `**`, backticks, `_` show as literal chars and look broken). (b) Each step boundary triggers TaskUpdate to flip status (pending → in_progress → completed); fallback / escalation also TaskUpdate the subject to reflect the model that actually ran. (c) chat echoes header above the TodoList and ▶ dispatch line below — key fields wrapped in backticks for blue inline-code highlight. Subject format: `<step> — <Model>/<Role> · <duration> · <result> [⚠ <exception>]`. `<Model>` MUST include version/tier (`Codex GPT-5.5`, `Opus 4.7 xhigh`); bare `Codex` / `Claude` / `Opus` rejected. ▶ line uses plain Chinese business language, never `[coding/effort]` tags. the builder reads three things: TodoList visual state (auto-rendered ✓/■/□ + strikethrough/bold), chat progress header, business-language ▶. Code internals (file paths, commit SHAs, diff stats, verify command strings) do NOT belong in any of these.
-- **Iron Law A — header echo pairing**: every TaskUpdate (status flip OR subject change) MUST be paired with a fresh chat header echo `` `[N/M · X%]` · 当前 `<step id> <step description>` `` in the SAME assistant turn. A silent TaskUpdate without paired header is a violation. Why: the builder needs the percentage to live next to the visual TodoList state — if you only flip status without re-echoing the header, the screen progress goes stale.
-- **Iron Law B — subject must carry full state**: every `in_progress` or `completed` task subject MUST contain all 5 fields per the template: `<step id> <step desc> — <Model>/<Role> · <duration> · <result> [⚠ <exception>]`. `<duration>` for completed comes from real `date +%s` deltas (Step 4 + Step 7 of the per-step loop), never fabricated; absent stopwatch = absent duration field, but result + Model/Role still required. `<result>` (`通过` / `失败`) is fact-based off verify exit code. Empty subjects like `■ S3 wire health probe — Codex GPT-5.5/Coding` (no duration, no result) are violations — they look like the broken screenshot the builder showed on 2026-04-26.
-- Do not delegate `coding` role tasks to the `codex:codex-rescue` subagent. Because: that subagent is a thin forwarder for ad-hoc "find codex to rescue" requests; its spec explicitly leaves `--model` unset, so codex falls back to the config default (`gpt-5.3-codex-spark`) and silently downgrades any task tagged `[coding / GPT-5.5 / xhigh]`. For coding tasks, dispatch via direct Bash heredoc form (`codex exec -m gpt-5.5 -c model_reasoning_effort=xhigh - <<'CODEX_EOF' … CODEX_EOF`). Use `codex:codex-rescue` only when the builder explicitly asks for it.
-- Do not pass the prompt as a double-quoted positional arg (`codex exec ... "<prompt>"`). Because: zsh expands backticks / `$VAR` / `\` inside double quotes, so plan code blocks, verify commands, and YAML schemas get **executed by the host shell** before codex starts. Use single-quoted heredoc + `-` (see model-router.md § Prompt Passing). Failure modes seen 2026-04-26: 0-byte output, hung Bash call, prompt arriving at codex with backtick contents replaced by host-command output. Heredoc with `'CODEX_EOF'` disables every form of expansion.
+When a two-agent implementation mode is configured, the orchestrator should dispatch coding work to the selected implementation executor. If the host does not support native dispatch, use the configured CLI fallback. If no separate executor exists, the current agent may implement but must still obey scope, evidence, and review gates.
+
+Do not hardcode private model names in the plan. Display the actual executor that ran.
+
+## Prompt Passing
+
+When dispatching to an agent CLI, pass prompts as stdin or a quoted heredoc. Do not concatenate untrusted prompt text into shell commands.
+
+Use `core/standards/prompt-passing.md` for the safety boundary.
+
+## Progress Dashboard
+
+At execution start, register all plan steps. At every step boundary, update:
+
+- step id
+- plain-language step description
+- planned role
+- actual executor
+- status
+- duration when measured
+- result
+- fallback or exception
+- evidence pointer
+
+Use `core/standards/progress-dashboard.md` and `references/progress-dashboard.md`.
+
+The dashboard is for the builder. Technical logs belong in evidence.
+
+## Evidence Required
+
+Before claiming a step is complete, record:
+
+- plan path
+- step id
+- target root or commit/worktree reference
+- executor and role
+- commands run
+- exit statuses
+- relevant output summary
+- scope check result
+- verify result
+- timestamp
+- unresolved risk, if any
+
+No completion claim is valid without fresh verification evidence from the current worktree, commit, or artifact.
+
+## Scope Rules
+
+The step packet defines the approved scope. If the implementation touches files outside scope:
+
+1. Stop before verification, commit, or checkbox update.
+2. Report the drift.
+3. Ask whether to revise the plan or revert the out-of-scope change.
+
+Do not silently expand scope during execution.
+
+## Failure Handling
+
+On failure:
+
+1. Reproduce or preserve the failing signal.
+2. Classify the failure.
+3. Form a root-cause hypothesis.
+4. Apply the smallest fix inside the current step scope.
+5. Re-run the same verification.
+6. Stop after repeated similar failures or when the fix needs a plan change.
+
+Use `core/standards/debugging.md` for deeper debugging work.
+
+## Commit And Checkbox Policy
+
+Default policy:
+
+- one plan step equals one logical commit when the repository workflow allows commits
+- the plan checkbox update is committed with the code when the plan file is tracked
+- if the plan file is local-only or ignored, say so and do not claim the commit contains the plan update
+
+Before claiming code and plan were committed together, check whether the plan file is tracked.
+
+## Stop Conditions
+
+Stop execution when:
+
+- the active plan is missing, unapproved, or stale
+- the next step lacks a verify command
+- the next step lacks an oracle source for behavior or tests
+- scope check fails
+- verification cannot run
+- implementation requires a dependency, architecture, or product decision not in the plan
+- a safety, privacy, release, or external-state gate needs builder approval
+- two similar attempts fail without a new hypothesis
+- the builder changes the goal
+
+## Anti-Patterns
+
+- Do not claim completion because code was written. Run verification.
+- Do not check off a step from confidence or visual inspection.
+- Do not combine multiple approved steps into one hidden change.
+- Do not change tests to match the implementation unless a new oracle source justifies the change.
+- Do not use progress dashboard rows as evidence. They point to evidence; they are not evidence.
+- Do not let a fallback executor change cost, security posture, or model family without recording it.
 
 ## Related
 
-- Plan files: `.bdc/plans/<proj>-<MMDD>-<topic>.md`
-- Format rules: `core/standards/plan-management.md`
-- Role dispatch: `core/standards/model-router.md`
-- Codex channels: `core/standards/model-router.md § Codex three channels`
-- Debug process: `agent instructions § Debugging`
+- `core/standards/plan-management.md`
+- `core/standards/model-router.md`
+- `core/standards/evidence.md`
+- `core/standards/progress-dashboard.md`
+- `references/tdd-cycle.md`
+- `references/test-fanout.md`
 
 ## Verification
 
-- Run the plan step's verify command fresh before claiming completion.
-- Run post-dispatch scope check before verify and commit.
-- Run `git ls-files --error-unmatch <plan-file>` before claiming code + plan checkbox are in the same commit.
+For each step, run the plan's verify command fresh and record evidence before saying the step passed.
 
-## Red Flags
+Run these gates when applicable:
 
-- A bare `S1` is passed outside its feature block instead of `F001.S1`.
-- Codex writes files but no explicit typecheck or test command is run afterward.
-- A scope check reports out-of-scope files and execution continues anyway.
-
-## Common Rationalizations
-
-| Rationalization | Response |
-|---|---|
-| "Codex succeeded, so the step is done." | Do not. Codex wrote code and tests but could not commit because sandbox `.git/` writes failed. Claude must verify and commit. |
-| "Passing the prompt as a quoted arg is simpler." | Do not. Shell expansion can corrupt backticks and variables inside prompts. Use a single-quoted heredoc. |
+```bash
+bdc step-packet write --plan <plan> --step <combined-step-id>
+bdc scope-check --packet <packet>
+bdc execute --plan <plan> --step <combined-step-id>
+bdc progress --root <target-root>
+```

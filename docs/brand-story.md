@@ -46,8 +46,6 @@ BDC owns the operating boundaries: plans, stop conditions, evidence, review fres
 
 BDC is not a prompt pack.
 
-BDC is not a private dotfiles export.
-
 BDC is not a claim that every host supports the same native primitives.
 
 BDC is a public, proof-driven harness that can be installed, checked, and improved without carrying private data.

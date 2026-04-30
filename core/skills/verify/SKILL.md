@@ -149,7 +149,7 @@ Subreports:
 | Rationalization | Response |
 |---|---|
 | "I already tested it, so review is redundant." | Do not skip review for meaningful changes. written rules were violated for weeks until automated/review gates enforced them. |
-| "Opus vs Sonnet is cross-model enough." | Not for family checks. This is an advisory rule from `model-router.md`: same-family models do not provide the same independence as Anthropic vs Codex/Qwen. |
+| "Two models from the same family are independent enough." | Not always. Use `model-router.md` to decide whether the review needs a different family, host, toolchain, or read-only persona. |
 
 ## Output
 

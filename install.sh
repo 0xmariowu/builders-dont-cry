@@ -7,6 +7,7 @@ scope="project"
 dry_run=0
 link_global=0
 confirm_user=0
+install_claude_hooks=1
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -16,6 +17,7 @@ while [ "$#" -gt 0 ]; do
     --link) link_global=1; shift ;;
     --no-link) link_global=0; shift ;;
     --confirm-user) confirm_user=1; shift ;;
+    --no-claude-hooks) install_claude_hooks=0; shift ;;
     *) printf 'install.sh: unknown arg: %s\n' "$1" >&2; exit 3 ;;
   esac
 done
@@ -39,6 +41,9 @@ fi
 
 if [ "$dry_run" = "1" ]; then
   printf 'dry-run: would create .bdc runtime directories'
+  if [ "$install_claude_hooks" = "1" ]; then
+    printf ', install Claude Code project hooks'
+  fi
   if [ "$scope" = "user" ] || [ "$link_global" = "1" ]; then
     printf ' and a ~/.local/bin/bdc symlink'
   fi
@@ -70,5 +75,13 @@ if [ "$link_global" = "1" ]; then
 fi
 
 "$ROOT/core/scripts/install-projections.sh" "."
+
+if [ "$install_claude_hooks" = "1" ]; then
+  if [ "$scope" = "user" ]; then
+    "$ROOT/core/scripts/install-claude-hooks.sh" --settings "$HOME/.claude/settings.json" --bdc-root "$ROOT"
+  else
+    "$ROOT/core/scripts/install-claude-hooks.sh" --settings ".claude/settings.json" --bdc-root "$ROOT"
+  fi
+fi
 
 printf 'install.sh: installed project runtime\n'

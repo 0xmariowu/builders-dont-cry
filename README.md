@@ -8,7 +8,7 @@ Builders Don't Cry (BDC) is a proof-driven agent harness for indie AI builders w
 
 You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced, resumable, and ready to ship.
 
-[中文](README.zh-CN.md) · [Install](#install) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support) · [Safety](#public-safety-promise)
+[中文](README.zh-CN.md) · [Install](#install) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support)
 
 ## Why This Exists
 
@@ -59,7 +59,9 @@ Then run:
 ./.bdc/bin/bdc doctor
 ```
 
-Default install is project-scoped. It creates `.bdc/` runtime folders and host projection blocks, but it does not create a global `bdc` command unless you ask for it.
+Default install is project-scoped. It creates `.bdc/` runtime folders, host projection blocks, and project-local skills/commands/agents, but it does not create a global `bdc` command unless you ask for it.
+
+For Claude Code, project install also writes BDC-managed hooks into `.claude/settings.json`. Use `--no-claude-hooks` if you only want the CLI and projection files.
 
 ## Workflow Skills
 
@@ -97,6 +99,8 @@ Additional retained skills:
 | Save session state | `bdc handoff write --topic <topic>` | Tomorrow should not start from zero |
 | Resume selected context | `bdc pickup --list --human` | Explicit selection only |
 | Watch async PR state | `bdc watch-pr status` | CI and review should not be unattended |
+| Install Claude hooks | `bdc install-claude-hooks --settings .claude/settings.json` | Automatic gates beat manual memory |
+| Install PR watch service | `bdc pr-watch-service install --root .` | Background watch requires explicit confirmation |
 | Build host packages | `bdc build-dist` | One core, multiple hosts |
 | Scan before public release | `bdc release-check` | Privacy is a release gate |
 
@@ -142,8 +146,8 @@ BDC has one core contract and host-specific projections.
 
 | Host | Support | What gets installed or generated |
 |---|---|---|
-| Claude Code | full adapter target | `.claude-plugin`, commands, skills, hooks, `CLAUDE.md` |
-| Codex | full adapter target | `.codex-plugin`, projected skills, `AGENTS.md`, CLI gates |
+| Claude Code | full adapter target | `.claude-plugin`, commands, skills, native agents, hooks, `CLAUDE.md` |
+| Codex | full adapter target | `.codex-plugin`, projected skills, projected agents, `AGENTS.md`, CLI gates |
 | Cursor | rules-first target | `.cursor/rules/bdc.mdc` plus shared CLI gates |
 
 See [Compatibility](docs/compatibility.md) for the detailed support matrix.
@@ -197,7 +201,7 @@ builders-dont-cry/
 
 BDC is parity-complete for the retained public harness capability set.
 
-The current repo includes 13 retained skills, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
+The current repo includes 13 retained skills, native verification agents, persona contracts, Claude Code hook install, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
 
 Release gates:
 
@@ -214,19 +218,10 @@ Maintainers can run real e2b validation with `E2B_API_KEY` set:
 bash tests/e2b/run-all.sh
 ```
 
-## Public Safety Promise
-
-BDC is not a dump of a private dotfiles directory.
-
-The public project must not include private paths, project names, session history, auth files, MCP config, cache, transcripts, usage logs, or real PR data. Plans, handoffs, evidence, events, and runtime state are local-only by default.
-
-See:
+## More
 
 - [Brand Story](docs/brand-story.md)
 - [Builder Workflow](docs/builder-workflow.md)
 - [Capability Matrix](docs/capability-matrix.md)
 - [Compatibility](docs/compatibility.md)
-- [Current Gap Audit](docs/current-gap-audit.md)
-- [Exclusions](docs/exclusions.md)
-- [Privacy Release Gate](docs/privacy-release-gate.md)
 - [Release Definition](docs/release-definition.md)
