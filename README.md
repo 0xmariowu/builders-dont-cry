@@ -96,22 +96,22 @@ The lifecycle above is the entry path. Under the hood, each stage activates plai
 
 ## What BDC Gives You
 
-1. **Idea to shipping path**  
+1. **Idea to shipping path**
    Shape the idea, approve an atomic plan, let agents execute, review evidence, and decide whether to ship.
 
-2. **Autonomy without drift**  
+2. **Autonomy without drift**
    Agents can implement, test, fix, and continue. They cannot silently change scope, architecture, or verification gates.
 
-3. **Trust through evidence**  
+3. **Trust through evidence**
    BDC does not accept "looks good." Every meaningful step needs commands, exit codes, evidence, risks, and next actions.
 
-4. **Protection from false finishes**  
+4. **Protection from false finishes**
    The worst failure is not an error. It is confident unfinished work. BDC uses plan lint, step packets, scope checks, verify gates, and ship checks to catch it.
 
-5. **Continuity across sessions**  
+5. **Continuity across sessions**
    Handoff, pickup, and startup resume make tomorrow's agent know what changed, what passed, what failed, and where to continue.
 
-6. **A real product workflow**  
+6. **A real product workflow**
    PR watch, post-merge checks, auto-remediation gates, and ship checks cover the path from local work to release decisions.
 
 ## Skill Anatomy

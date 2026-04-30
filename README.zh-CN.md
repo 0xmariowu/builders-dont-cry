@@ -25,22 +25,22 @@ BDC 解决的是 “AI 会写代码” 之后的问题。
 
 ## BDC 给你什么
 
-1. **从想法走到发布**  
+1. **从想法走到发布**
    你描述需求，确认计划，看证据，决定是否发布。
 
-2. **让 AI 自主，但不失控**  
+2. **让 AI 自主，但不失控**
    AI 可以自己实现、测试、修复、继续推进。但它不能偷偷改范围、换架构、跳过验证。
 
-3. **把相信 AI 变成有证据地相信 AI**  
+3. **把相信 AI 变成有证据地相信 AI**
    BDC 不接受 “looks good”。每一步都要有命令、结果、证据、风险和下一步。
 
-4. **防止最危险的失败：看起来完成了，其实错了**  
+4. **防止最危险的失败：看起来完成了，其实错了**
    BDC 用 plan lint、step packet、scope check、verify gate、ship gate 去挡这种隐性失败。
 
-5. **跨 session 继续做**  
+5. **跨 session 继续做**
    handoff、pickup、startup resume 会保存和加载明确选中的上下文。明天继续时，不需要你重新解释一遍。
 
-6. **覆盖真实产品链路**  
+6. **覆盖真实产品链路**
    PR watch、CI、review、post-merge check、auto-remediation gate、ship gate 都在流程里。
 
 ## 流程图
