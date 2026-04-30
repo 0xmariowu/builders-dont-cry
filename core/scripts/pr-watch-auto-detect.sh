@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 usage() {
   cat <<'USAGE'
-pr-watch-auto-detect.sh --root <path> --command <cmd> [--output <text>]
+watch-pr-auto-detect.sh --root <path> --command <cmd> [--output <text>]
 USAGE
 }
 
@@ -19,7 +19,7 @@ while [ "$#" -gt 0 ]; do
     --command) command="$2"; shift 2 ;;
     --output) output="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
-    *) printf 'pr-watch-auto-detect: unknown arg: %s\n' "$1" >&2; exit 3 ;;
+    *) printf 'watch-pr-auto-detect: unknown arg: %s\n' "$1" >&2; exit 3 ;;
   esac
 done
 
@@ -39,6 +39,7 @@ fi
 
 python3 - "$ROOT" "$root" "$command" "$output" <<'PY'
 import json
+import os
 import re
 import subprocess
 import sys
@@ -51,7 +52,7 @@ command = sys.argv[3]
 output = sys.argv[4]
 
 def event(repo: str, pr: int, event_type: str, payload: str) -> None:
-    path = root / ".bdc" / "events" / "pr-events.jsonl"
+    path = root / ".bdc" / "pr-events.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {
         "schema_version": 1,
@@ -106,10 +107,16 @@ subprocess.run(
     stderr=subprocess.DEVNULL,
     text=True,
 )
+env = os.environ.copy()
+env.setdefault("BDC_HOME", str(root / ".bdc"))
+env.setdefault("PR_WATCH_STATE_DIR", str(root / ".bdc" / "watch-pr-state"))
+env.setdefault("PR_WATCH_DAEMON_LOCK", str(root / ".bdc" / "watch-pr-daemon.lock"))
+env.setdefault("PR_WATCH_DAEMON_LOG", str(root / ".bdc" / "watch-pr-daemon.log"))
 subprocess.run(
-    [str(repo_root / "bin/bdc"), "pr-watch-service", "start", "--root", str(root)],
+    [str(repo_root / "core/scripts/pr-watch-ensure-daemon.sh")],
     stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL,
     text=True,
+    env=env,
 )
 PY

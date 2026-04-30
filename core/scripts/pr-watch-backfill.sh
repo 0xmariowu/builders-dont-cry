@@ -10,15 +10,15 @@ while [ "$#" -gt 0 ]; do
     --root) root="$2"; shift 2 ;;
     --mock-state) mock_state="$2"; shift 2 ;;
     -h|--help)
-      printf 'pr-watch-backfill.sh --mock-state <json> [--root <path>]\n'
+      printf 'watch-pr-backfill.sh --mock-state <json> [--root <path>]\n'
       exit 0
       ;;
-    *) printf 'pr-watch-backfill: unknown arg: %s\n' "$1" >&2; exit 3 ;;
+    *) printf 'watch-pr-backfill: unknown arg: %s\n' "$1" >&2; exit 3 ;;
   esac
 done
 
 if [ -z "$mock_state" ]; then
-  printf 'pr-watch-backfill: --mock-state is required for deterministic public runtime\n' >&2
+  printf 'watch-pr-backfill: --mock-state is required for deterministic public runtime\n' >&2
   exit 3
 fi
 
@@ -51,5 +51,5 @@ for item in data:
         print(result.stderr, end="", file=sys.stderr)
         sys.exit(result.returncode)
     registered += 1
-print(f"pr-watch-backfill: ok registered={registered}")
+print(f"watch-pr-backfill: ok registered={registered}")
 PY

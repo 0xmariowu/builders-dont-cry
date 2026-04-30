@@ -1,6 +1,6 @@
 # Checklist Pack
 
-This directory contains on-demand checklist references for the builder's Claude Code harness.
+This directory contains on-demand checklist references for builder's Claude Code BDC.
 
 ## Upstream Source
 
@@ -23,11 +23,11 @@ This directory contains on-demand checklist references for the builder's Claude 
 
 Do not silently rewrite upstream checklist text. Because: future refreshes need a clear diff against upstream.
 
-Put the builder-specific rules in local overlay files:
+Put builder-specific rules in local overlay files:
 
 - `migration.md`
 - `adr-lite.md`
 - `simplification.md`
-- `harness-local-rules.md`
+- `BDC-local-rules.md`
 
 Hard gates live in scripts and skills, not in these checklists. These files are loaded on demand by plan tags, `/execute`, `/verify`, `/ship`, or `/health`.

@@ -2,7 +2,7 @@
 
 Status: parity-complete locally.
 
-This repo has public artifacts and executable proof for every retained release-blocking capability in the 100% retained-harness parity rule.
+This repo has public artifacts and executable proof for every retained release-blocking capability in the 100% retained-BDC parity rule.
 
 ## Implemented Foundations
 
@@ -40,7 +40,7 @@ This repo has public artifacts and executable proof for every retained release-b
 - source-driven check
 - interface contract check
 - project goal conflict check
-- use-harness router
+- use-BDC router
 - route intent
 - skill trigger hint
 - model router runtime
@@ -87,10 +87,10 @@ This repo has public artifacts and executable proof for every retained release-b
 - skill delete guard
 - projection hygiene
 - local test matrix
-- deterministic harness test suite
+- deterministic BDC test suite
 - rule lint
 - cross-host shared anchors
-- public standards for rule-writing, skill frontmatter, public repos, information routing, worktrees, and harness config
+- public standards for rule-writing, skill frontmatter, public repos, information routing, worktrees, and BDC config
 - e2b maintainer validation
 - release artifact scan
 

@@ -16,8 +16,8 @@ mkdir -p "$tmp/.bdc/plans" "$tmp/.bdc/state"
 
 plan_a="$tmp/.bdc/plans/a.md"
 plan_b="$tmp/.bdc/plans/b.md"
-sed "s#target_root: .#target_root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan_a"
-sed "s#target_root: .#target_root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan_b"
+sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan_a"
+sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan_b"
 printf '\nSession specific plan.\n' >> "$plan_b"
 
 "$ROOT/bin/bdc" plan review --plan "$plan_a" --verdict APPROVE >/dev/null

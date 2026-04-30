@@ -6,16 +6,16 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 settings="$tmp/settings.json"
-"$ROOT/bin/bdc" install-claude-hooks --settings "$settings" >/tmp/bdc-hooks-install.out
-"$ROOT/bin/bdc" install-claude-hooks --settings "$settings" >/tmp/bdc-hooks-install-2.out
+"$ROOT/bin/bdc" install-claude-hooks --settings "$settings" --bdc-home "$tmp/.bdc" >/tmp/bdc-hooks-install.out
+"$ROOT/bin/bdc" install-claude-hooks --settings "$settings" --bdc-home "$tmp/.bdc" >/tmp/bdc-hooks-install-2.out
 
-python3 - "$settings" "$ROOT" <<'PY'
+python3 - "$settings" "$tmp/.bdc" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 settings = Path(sys.argv[1])
-root = Path(sys.argv[2]).resolve()
+bdc_home = Path(sys.argv[2]).resolve()
 data = json.loads(settings.read_text(encoding="utf-8"))
 hooks = data["hooks"]
 
@@ -25,7 +25,6 @@ required = {
     "PreCompact": [None],
     "SessionStart": [None],
     "UserPromptSubmit": [None],
-    "SessionEnd": [None],
 }
 
 for event, matchers in required.items():
@@ -42,7 +41,9 @@ routes = [
 ]
 assert len(routes) == len(set(routes)), "duplicate hook routes"
 commands = [command for _, _, command in routes]
-assert any(str(root / "runtime/claude-code-hook.sh") in command for command in commands)
+assert not any("/runtime/claude-code-hook.sh" in command for command in commands)
+assert any(str(bdc_home / "scripts/block-destructive.sh") in command for command in commands)
+assert any(str(bdc_home / "scripts/session-resume-prompt.sh") in command for command in commands)
 assert "Read(**/.env)" in data["permissions"]["deny"]
 assert "Write(**/secrets/**)" in data["permissions"]["deny"]
 PY

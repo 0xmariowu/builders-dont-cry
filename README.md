@@ -74,23 +74,17 @@ The lifecycle above is the entry path. Under the hood, each stage activates plai
 | Build | `execute` | [execute](core/skills/execute/SKILL.md), [verification-before-completion](core/skills/verification-before-completion/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
 | Build loop | `autoloop` | [autoloop](core/skills/autoloop/SKILL.md) | `bdc autoloop --plan <plan>` |
 | Prove | `verify` | [verify](core/skills/verify/SKILL.md) | `bdc verify --deep`, `bdc verify-personas`, `bdc verify-tags` |
-| Watch | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-service`, `bdc pr-watch-backfill` |
+| Watch | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-ensure-daemon`, `bdc pr-watch-backfill` |
 | Ship | `ship` | [ship](core/skills/ship/SKILL.md) | `bdc ship`, `bdc approval-marker`, `bdc release-check`, `bdc build-dist` |
 | Resume | `handoff/pickup` | [handoff](core/skills/handoff/SKILL.md), [pickup](core/skills/pickup/SKILL.md) | `bdc handoff write`, `bdc pickup --list --human`, `bdc startup-resume`, `bdc handoff-diff` |
 | Health | `health` | [health](core/skills/health/SKILL.md) | `bdc doctor`, `bdc hook-health`, `bdc projection-check` |
-
-Additional retained skills:
-
-| Skill | Use it when |
-|---|---|
-| [skill-snapshot](core/skills/skill-snapshot/SKILL.md) | a session needs a compact handoff artifact snapshot for the next agent |
 
 ## Commands
 
 | What you are doing | Command | Principle |
 |---|---|---|
 | Decide whether BDC should run | `bdc route intent "<prompt>"` | Route by intent, not keywords |
-| Check harness health | `bdc doctor` | No-spend local checks first |
+| Check BDC health | `bdc doctor` | No-spend local checks first |
 | Validate a plan | `bdc plan lint <plan>` | Every step needs proof |
 | Execute one approved step | `bdc execute --plan <plan> --step <F001.S1>` | One step, one evidence packet |
 | Run bounded autonomy | `bdc autoloop --plan <plan>` | Autonomy with failure budget |
@@ -100,7 +94,7 @@ Additional retained skills:
 | Resume selected context | `bdc pickup --list --human` | Explicit selection only |
 | Watch async PR state | `bdc watch-pr status` | CI and review should not be unattended |
 | Install Claude hooks | `bdc install-claude-hooks --settings .claude/settings.json` | Automatic gates beat manual memory |
-| Install PR watch service | `bdc pr-watch-service install --root .` | Background watch requires explicit confirmation |
+| Install PR watch service | `core/scripts/install-launchd.sh --dry-run` | Background watch requires explicit confirmation |
 | Build host packages | `bdc build-dist` | One core, multiple hosts |
 | Scan before public release | `bdc release-check` | Privacy is a release gate |
 
@@ -174,12 +168,11 @@ builders-dont-cry/
 │   │   ├── pickup/
 │   │   ├── health/
 │   │   ├── using-bdc/
-│   │   ├── skill-snapshot/
 │   │   └── verification-before-completion/
 │   ├── agents/                      # read-only verification personas
 │   ├── standards/                   # plan, evidence, routing, safety rules
 │   ├── schemas/                     # JSON contracts for runtime artifacts
-│   ├── scripts/                     # executable gates and harness runtime
+│   ├── scripts/                     # executable gates and BDC runtime
 │   └── templates/
 ├── adapters/
 │   ├── claude-code/
@@ -199,9 +192,9 @@ builders-dont-cry/
 
 ## Current Status
 
-BDC is parity-complete for the retained public harness capability set.
+BDC is parity-complete for the retained public BDC capability set.
 
-The current repo includes 13 retained skills, native verification agents, persona contracts, Claude Code hook install, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
+The current repo includes 12 retained skills, native verification agents, persona contracts, Claude Code hook install, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
 
 Release gates:
 

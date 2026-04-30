@@ -1,70 +1,114 @@
-# BDC Dispatch
+# AI Dispatch Table
 
-This is the public routing map for BDC sessions. It keeps host-specific
-details out of the always-on kernel while giving agents one place to
-look when intent is unclear.
+> Internal reference for AI auto-dispatch. The builder describes intent; the agent selects the BDC workflow and executable gates.
 
 ## Core Rule
 
-User describes intent. The agent chooses the smallest BDC route that
-fits the request, runs executable checks where available, and reports
-evidence instead of assurance.
+One agent per task unless the work is genuinely independent. Keep the main context clean.
 
-Do not route into tools outside BDC core unless the project already has
-a local adapter and the user explicitly wants that adapter used.
+- Read-only investigation may fan out when agents inspect independent domains and do not write files.
+- Code-writing agents must serialize unless an approved plan gives disjoint file scopes.
+- If two writers need the same file, split the work into sequential plan steps.
+- Any durable plan, handoff, event, evidence, or routing artifact belongs under `${BDC_HOME:-$HOME/.bdc}` or project `.bdc/`, not in chat-only memory.
 
-## Lifecycle Routes
+## Spawn Preamble
 
-| User intent | Route | Evidence surface |
+When spawning any subagent, include:
+
+- project name or repo root
+- current branch
+- active plan path and step id, when present
+- task description
+- expected files or read-only scope
+- what "done" means
+- required return shape
+
+When a plan task is active, include the verbatim task spec from the plan. The reviewer must first verify each requirement in the task spec against the diff, then do quality review.
+
+## Prior Art Rule
+
+For planning, architecture, tool selection, or risk-heavy design, search configured prior-art sources before proposing solutions. If no source is configured, say so and continue from repo evidence. Do not invent a private knowledge base path.
+
+## Model Routing Defaults
+
+Full rules live in [`model-router.md`](model-router.md).
+
+Quick reference:
+
+| Role | Default route |
+|---|---|
+| orchestration | current host session |
+| coding | Codex or host coding agent |
+| docs/chore | lower-cost coding-capable route |
+| research | read-only exploration agent |
+| batch/private local work | local model when configured |
+| review/security/final judgment | strongest available review route |
+
+Key rules:
+
+- Agent spawn count >= 2: set an explicit non-default model unless the host does not support model selection.
+- Code-writing work should prefer the coding route, not an open-ended general agent.
+- High-volume batch work should prefer the configured batch/local route.
+- If the same coding route fails twice on the same task, stop escalating retries and return the failure evidence.
+
+## Fully Automatic Hooks
+
+| Event | What runs | Source |
 |---|---|---|
-| Shape a fuzzy idea | `idea` | idea brief and unresolved questions |
-| Write or revise a plan | `plan` | plan file, `bdc plan lint`, plan review |
-| Execute an approved plan | `execute` | step packet, verify command, evidence JSONL, scope check |
-| Let the agent continue bounded work | `autoloop` | max-failure budget, per-step verify, handoff on stop |
-| Independently check finished work | `verify` | reviewer verdicts and fresh HEAD evidence |
-| Decide whether to release | `ship` | GO / NO-GO, risk, rollback plan |
-| Save session state | `handoff` | runtime handoff topic file |
-| Resume selected state | `pickup` | explicit row selection, loaded handoff |
-| Watch async PR state | `watch-pr` | `.bdc/events/pr-events.jsonl` and action tags |
-| Check harness health | `health` | `bdc doctor` output |
+| Before destructive shell commands | destructive command guard | `block-destructive.sh` |
+| Before git push or PR creation | push gate, review marker, branch check | `push-gate.sh` |
+| Before Agent spawn | model/routing reminder | `agent-routing-guard.sh` |
+| After file edits | protected-file and quality gate checks | `post-edit-combined.js` / `post-edit-quality-gate.sh` |
+| After shell commands | operation log and PR auto-detect | `bash-postuse-dispatcher.sh` / `pr-watch-auto-detect.sh` |
+| Session start | roadmap, cleanup, watch registration, pickup hint | session-start hook scripts |
+| Prompt submit | PR event flush and skill trigger hint | `pr-events-flush.sh`, `skill-trigger-hint.sh` |
+| Pre-compact | handoff reminder | PreCompact hook |
 
-## Delegation Defaults
+## Push Gate Protocol
 
-Use `core/standards/model-router.md` for role-to-model routing.
+Review marker format: `{unix_timestamp} {short_commit_hash}`.
 
-- Coding, refactors, test writing: delegate to the coding agent when the
-  host supports it.
-- Review and security judgment: use verification personas or the host's
-  strongest review path.
-- Docs, config, and behavior-rule files: the orchestrator may edit
-  directly when the change is narrow.
-- Read-only investigation: parallelize only when the questions are
-  independent.
-- Code-writing tasks: parallelize only when write scopes are disjoint.
+- After review passes: write the marker to the project `.bdc` state.
+- Push hook validates that the marker hash matches current HEAD.
+- Marker is one-time-use and removed after push.
 
-## Prior-Art Rule
+## Intent Dispatch
 
-Before architecture, tool selection, or positioning decisions, search the
-project's configured prior-art source if one exists. If none exists, say
-that and fall back to repository docs, source files, official docs, or
-web evidence as appropriate.
+| Builder intent | AI route | Evidence gate |
+|---|---|---|
+| Clarify a fuzzy idea | `/idea` | outcome, constraints, open questions |
+| Write a plan | `/plan` | plan lint, reviewer verdict, per-step verify command |
+| Execute approved work | `/execute` | step packet, verify output, scope check |
+| Run bounded autonomy | `/autoloop` | loop attempts, failure budget, final state |
+| Verify completed work | `/verify` | `Verified HEAD`, review findings, test/security evidence |
+| Check security of completed work | `/verify --deep` with security persona | security findings and unresolved risk |
+| Check tests or coverage | `/verify --deep` with test persona | test evidence and gaps |
+| Watch PR / CI / review | `/watch-pr` | event log, PR status, action tags |
+| Decide release readiness | `/ship` | GO/NO-GO, rollback, privacy and release gates |
+| Resume prior work | `/pickup` | selected handoff, current delta, next step |
+| Close current session | `/handoff` | stamped handoff file and next-session command |
+| Check BDC health | `/health` | doctor/hook health output |
 
-## Stop Conditions
+## Canonical Tool Per Task
 
-Stop and return to the builder when:
+| Task | Canonical route |
+|---|---|
+| Plan creation | `/plan` |
+| Plan execution | `/execute` |
+| Autonomous execution loop | `/autoloop` |
+| Code review for completed work | `/verify --deep` → `verify-code-reviewer` |
+| Test strategy review | `/verify --deep` → `verify-test-engineer` |
+| Security audit | `/verify --deep` → `verify-security-auditor` |
+| Release decision | `/ship` |
+| PR async state | `/watch-pr` |
+| Session continuity | `/handoff` and `/pickup` |
 
-- the user goal and plan conflict
-- the next action is destructive or irreversible
-- the plan's frozen architecture or dependency choice needs to change
-- two materially different fixes failed
-- verification cannot be made executable
-- a required adapter, credential, or host capability is missing
+## Mandatory Reviewer
 
-## Output Contract
+For valuable output such as new behavior, refactors, architecture changes, or release decisions:
 
-For non-trivial work, the final response should state:
-
-- what route was used
-- what changed
-- what evidence was collected
-- what remains risky or unverified
+1. Run the appropriate verify route before reporting done.
+2. If reviewer finds issues, fix and rerun the relevant gate.
+3. Skip only for trivial docs/config edits where the risk is clearly low.
+4. Always perform scope drift check before completion.
+5. Report critical issues and evidence first; keep summaries secondary.

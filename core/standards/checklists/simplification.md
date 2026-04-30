@@ -1,6 +1,6 @@
 # Simplification Checklist
 
-Local the builder harness overlay. Use with `[simplify-required]`, broad refactors, complexity reduction, or post-feature cleanup.
+Local builder BDC overlay. Use with `[simplify-required]`, broad refactors, complexity reduction, or post-feature cleanup.
 
 ## Scope Rule
 

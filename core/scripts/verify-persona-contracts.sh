@@ -9,16 +9,45 @@ import sys
 from pathlib import Path
 
 persona_dir = Path(sys.argv[1])
-required = ["code-reviewer.md", "test-engineer.md", "security-auditor.md"]
+required = {
+    "code-reviewer.md": [
+        "# Code Reviewer Persona Contract",
+        "## Scope",
+        "## Confidence Policy",
+        "## Output",
+        "## Rules",
+        "Verdict: APPROVE | REQUEST_CHANGES",
+        "Do not approve a diff you did not inspect.",
+    ],
+    "test-engineer.md": [
+        "# Test Engineer Persona Contract",
+        "## Scope",
+        "## Prove-It Bug Flow",
+        "## Output",
+        "## Rules",
+        "Verdict: SUFFICIENT | GAPS_FOUND | NEEDS_RED_FIRST",
+        "A test that never fails is as useless as a test that always fails.",
+    ],
+    "security-auditor.md": [
+        "# Security Auditor Persona Contract",
+        "## Scope",
+        "## Severity",
+        "## Confidence Policy",
+        "## Output",
+        "## Rules",
+        "Verdict: APPROVE | REQUEST_CHANGES",
+        "Refer to secrets by environment variable name only.",
+    ],
+}
 errors = []
 
-for name in required:
+for name, markers in required.items():
     path = persona_dir / name
     if not path.exists():
         errors.append(f"{name}: missing")
         continue
     text = path.read_text(encoding="utf-8")
-    for marker in ["## Contract", "Mode: read-only", "## Evidence Required", "## Stop Conditions"]:
+    for marker in markers:
         if marker not in text:
             errors.append(f"{name}: missing {marker}")
 

@@ -1,39 +1,27 @@
-# Project Goal
+# PROJECT_GOAL
 
-This file is the project-level target BDC uses when deciding whether work is still aligned. Replace this template during project setup. Keep it short enough that an agent can read it before planning.
+Use this optional file at a project root when a project needs a stable north star across sessions.
 
-## Current Phase
+## current_phase
 
-Name the active product or engineering phase in one sentence. It should say what the project is trying to make true now, not the whole company vision.
+<one short sentence>
 
-## Builder Outcome
+## exit_criteria
 
-State the outcome the builder cares about in plain language. A good outcome is observable by a non-code-reading builder.
+- <observable condition>
+- <observable condition>
 
-## Exit Criteria
+## out_of_scope
 
-- The main user path works end to end in the target environment.
-- The approved plan's verification commands pass on the current working tree or commit.
-- Known release blockers are either fixed or explicitly accepted by the builder.
+- <thing this project should not do now>
+- <thing this project should not do now>
 
-## Out Of Scope
+## owner_notes
 
-- Work that is not needed for the current phase.
-- Architecture rewrites that are not required by the approved plan.
-- Cosmetic polish that does not affect the current ship decision.
+- <constraints, deadlines, or preferences the agent should know>
 
-## Owner Decisions
+## update_policy
 
-- Product tradeoffs that change user behavior require builder approval.
-- Security, privacy, payment, account, and publishing actions require explicit builder approval.
-- Dependency or architecture changes require a plan update before execution.
+The AI should read this file at `/idea`, `/plan`, `/execute`, `/verify`, and `/ship` entry points when present.
 
-## Current Risks
-
-- Hidden failure: the result looks finished but has no fresh evidence.
-- Scope drift: a small fix expands into an unapproved rewrite.
-- Session loss: context disappears unless a handoff captures the current state.
-
-## Evidence Expectations
-
-Record the checks that matter for this project. Include commands, manual review surfaces, or external checks that prove the outcome above.
+The AI must not edit this file automatically. If the user request conflicts with `current_phase`, `exit_criteria`, or `out_of_scope`, stop and ask the owner whether to update the goal or narrow the request.

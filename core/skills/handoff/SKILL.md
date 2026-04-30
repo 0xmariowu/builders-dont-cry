@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "Session wrap-up — produces a stamped HANDOFF file for the next session's AI. Pending matters more than Done. Use when the builder says handoff / 收尾 / 总结一下 / 交接 / 交代一下 / wrap up / session 结束, or PreCompact hook prompts. Skip pure Q&A, mid-execution unstable state, or if the same target handoff was already written within 5 min."
+description: "Session wrap-up — produces a HANDOFF file at `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md` for the next session's AI. Format spec: `standards/ai-friendly-artifacts.md` § 1.4.2. Pending matters more than Done. Use when builder says handoff / 收尾 / 总结一下 / 交接 / 交代一下 / wrap up / session 结束, or PreCompact hook prompts. Skip pure Q&A, mid-execution unstable state, or if the same target handoff was already written within 5 min (per Phase 1.5 recency guard)."
 ---
 
 # /handoff — Session handoff skill
@@ -9,25 +9,24 @@ description: "Session wrap-up — produces a stamped HANDOFF file for the next s
 
 One invocation produces:
 
-1. **HANDOFF file** — single per-topic task card in the runtime handoff directory. Every file MUST carry `kind: handoff` in its frontmatter — this is the identity stamp `/pickup` uses to identify handoff files.
-2. **Verbal report** (4 lines, printed to chat) — what the builder needs to resume the next session
+1. **HANDOFF file** — single per-topic task card at `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md`, per § 1.4.2 of the canonical standard. Every file MUST carry `kind: handoff` in its frontmatter — this is the identity stamp `/pickup` uses to identify handoff files.
+2. **Verbal report** (4 lines, printed to chat) — what builder copy-pastes into the next session
 
 **Canonical specs** (do not duplicate here):
-- HANDOFF schema → `core/standards/session-continuity.md`
-- AI-friendly artifact shape → `core/standards/ai-friendly-artifacts.md`
+- HANDOFF schema → `${BDC_HOME:-$HOME/.bdc}/standards/ai-friendly-artifacts.md` § 1.4.2
+- AI-friendly artifact shape → `${BDC_HOME:-$HOME/.bdc}/standards/ai-friendly-artifacts.md`
 
-**Identity rule**: every resumable handoff must carry `kind: handoff` in frontmatter. `/pickup` trusts that stamp instead of guessing from prose, section names, or filenames.
+**Why one schema, not two**: the previous design had a Schema A (`<project>/HANDOFF.md`, multi-branch index) alongside Schema B (this one). Schema A's per-branch sections required parsing markdown bodies (`## {branch}` headers, `**Topic**:` fields, fallback bullets) — fragile against any project that hand-wrote a `HANDOFF.md` with free-form `##` sub-sections, which leaked into /pickup as ghost rows. The fix is to make identity explicit at write-time (`kind: handoff` stamp in frontmatter) and let /pickup trust the stamp instead of guessing structure.
 
-**Drafting order**: extract decisions, discoveries, and risks before generating the brief. The brief's `key_decisions` / `discoveries` fields should be compact enough for the next AI to consume quickly.
 
 This skill is the **executor**. To change format rules, edit the canonical doc, not this skill.
 
 ## Phase 1 — Pick the topic file
 
-Every session that touched code/config writes to **one file** in the runtime handoff directory.
+Every session that touched code/config writes to **one file**: `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md`.
 
-- **Same topic, same file.** Before writing, scan runtime handoff topic files for an existing topic match (frontmatter `title` or filename slug). If found → update in place. If not → create a new topic-slug file (slug only, no date prefix; date lives in frontmatter).
-- The slug should be a stable kebab-case identifier (e.g. `example-tool-traffic-launch`, `pickup-display-bugs`). Pick something that survives across sessions even if the headline phrasing changes.
+- **Same topic, same file.** Before writing, scan `${BDC_HOME:-$HOME/.bdc}/handoff/*.md` for an existing topic match (frontmatter `title` or filename slug). If found → update in place. If not → create a new file `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md` (slug only, no date prefix; date lives in frontmatter).
+- The slug should be a stable kebab-case identifier (e.g. `launch-traffic-fix`, `pickup-display-bugs`). Pick something that survives across sessions even if the headline phrasing changes.
 - **Skip** the handoff entirely for pure Q&A sessions with no code/config changes.
 
 Determine "did this session touch code/config" by inspecting Edit/Write tool calls in the conversation + `git status` in relevant dirs. If yes → write a handoff. If no → exit without writing.
@@ -36,15 +35,16 @@ Determine "did this session touch code/config" by inspecting Edit/Write tool cal
 
 After the target file path is known but before Phase 2 writes anything, check whether the SAME target was just written. Repeat invocations within a few minutes overwrite a fresh handoff with potentially-worse extraction (same conversation context, different field inference).
 
-**Rule**: compute `latest_mtime` from the target handoff file.
+**Rule**: compute `latest_mtime` = max mtime across:
+- the **target handoff file** at `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md`
 
-Files that don't exist contribute nothing — a fresh topic with no prior handoff trivially passes the guard.
+Files that do not exist contribute nothing — a fresh topic with no prior handoff trivially passes the guard.
 
-If `now - latest_mtime < 300` seconds, **abort with a one-line prompt to the builder**: `⏸ /handoff just ran <Ns> ago against <target_path>. Re-run anyway? (yes / no)`. Wait for an explicit yes before continuing.
+If `now - latest_mtime < 300` seconds, **abort with a one-line prompt to builder**: `⏸ /handoff just ran <Ns> ago against <target_path>. Re-run anyway? (yes / no)`. Wait for an explicit yes before continuing.
 
-Skip the guard only when the builder explicitly says "force" / "重跑" / "再跑一次" in the same message that invoked the skill.
+Skip the guard only when builder explicitly says "force" / "重跑" / "再跑一次" in the same message that invoked the skill.
 
-Why scoped to the target file (not the whole directory): scanning the whole runtime handoff directory would let an unrelated concurrent session block this one. The scope must be the target topic.
+Why scoped to the target file (not the whole directory): scanning `${BDC_HOME:-$HOME/.bdc}/handoff/` as a whole would let an unrelated concurrent session block this one. The scope must be the target topic.
 
 ## Phase 2 — Write the HANDOFF file
 
@@ -66,11 +66,9 @@ The `## Last session brief` section is a 9-field YAML block. Per-field sources:
 
   `<start>` comes from § Phase 2.5 (last-handoff-hash). Don't merge entries by path — origin labels carry the meaning, so the same file in committed + staged stays as two rows.
 - **commits**: `git log <start>..HEAD --pretty=format:'%h  %s'`, one entry per commit.
-- **key_decisions**: extract builder decisions and plan Decision Log entries; one bullet per decision, trimmed to one line.
-- **discoveries**: extract insights, mistakes, and non-obvious findings from the session.
-- **why_stopped**: AI-inferred one-liner. Prefix value with `inferred: ` so the builder can overwrite on review. Best guess based on the conversation's last few turns (planned pause vs blocker vs end-of-task).
-- **next_step**: first `- [ ]` action line from the active plan's currently-executing feature. No active plan → infer the first concrete next action from the session.
-- **open_questions**: only items the builder explicitly flagged as questions for the next session. Otherwise empty list `[]`.
+- **why_stopped**: AI-inferred one-liner. Prefix value with `inferred: ` so builder can overwrite on review. Best guess based on the conversation's last few turns (planned pause vs blocker vs end-of-task).
+- **next_step**: first `- [ ]` action line from the active plan's currently-executing feature. No active plan → use the first concrete pending item from the session.
+- **open_questions**: only items builder explicitly flagged as questions for the next session. Otherwise empty list `[]`.
 
 Empty list `[]` is preferred over omitting a field — keeps the schema stable for downstream parsers (the /pickup skill consumes this brief).
 
@@ -95,8 +93,8 @@ The brief's `files_touched` and `commits` fields are computed by `git log <start
 
 **Write step (end of each /handoff)**:
 - After the HANDOFF file is written, store the current commit as the next session's start anchor: `git rev-parse HEAD > .git/last-handoff-hash` in each touched project repo. This file is per-repo, never committed (`.git/` is git's own state directory).
-- For cross-project work spanning multiple repos, write the hash to each touched repo's `.git/last-handoff-hash` independently.
-- For work in `.bdc/` or other non-git locations, skip this step — there is no diff to compute.
+- For multi-repo work, write the hash to each touched repo's `.git/last-handoff-hash` independently.
+- For work in `${BDC_HOME:-$HOME/.bdc}/` or other non-git locations, skip this step — there is no diff to compute.
 
 **Read step (start of each /handoff)**:
 - Try `cat .git/last-handoff-hash` and `git cat-file -e <hash>` to confirm reachability.
@@ -106,44 +104,37 @@ The brief's `files_touched` and `commits` fields are computed by `git log <start
 
 **Why `.git/`**: it is per-repo, gitignored by definition, and survives across sessions while never leaking into commits. No new top-level files outside the repo's own state.
 
-## Phase 3 — Decision and pitfall pass
+## Phase 3 — Update index
 
-Before finalizing, run a decision/pitfall pass over the session. Check user corrections, plan Decision Log entries, commits, verify failures, retries, blockers, and any mistake that would save the next session from repeating work.
-
-Write those findings back into the HANDOFF file under `## Decisions`, `## Risks`, or `## Known Pitfalls`. If the pass finds no real entry, keep the corresponding list empty. Do not invent lessons.
-
-## Phase 4 — Update index
-
-If the project keeps a local handoff index, update its Active list:
+Update `${BDC_HOME:-$HOME/.bdc}/HANDOFF.md` Active list:
 - Topic already in list → update its description line to match the current `## Next`
-- Topic not yet listed → append a new line with the topic slug and one-line description matching `## Next`
-- Topic now `status: done` → can be removed from Active list or moved to a recent-done section
+- Topic not yet listed → append a new line: `- [<topic-slug>](handoff/<topic-slug>.md) — <one-line description matching ## Next>`
+- Topic now `status: done` → can be removed from Active list (or moved to a "Recently done" section if builder prefers)
 
-## Phase 5 — Verbal report
+## Phase 4 — Verbal report
 
-Print 4 lines to chat (the builder copy-pastes into the next session):
+Print 4 lines to chat (builder copy-pastes into the next session):
 
 ```
 📁 <handoff path>
-🚪 Enter next time: cd <project root>
+🚪 Enter next time: cd <absolute path>
 🎯 First step next session: <one sentence — extracted from ## Next>
-⚠️  Unresolved: <git uncommitted · open PR · $BDC_HOME/ untracked, etc.>
+⚠️  Unresolved: <git uncommitted · open PR · ${BDC_HOME:-$HOME/.bdc}/ untracked, etc.>
 ```
 
 - 🎯 line is the most important — paraphrase `## Next` into one sentence with a concrete action verb
-- ⚠️ lists state only, takes no action: the builder decides whether to commit/push next time
-- Harness reminder: at the end of every session, run `cd $BDC_HOME && git status --short | head -5` — if untracked/modified, mention it in ⚠️
+- ⚠️ lists state only, takes no action: builder decides whether to commit/push next time
+- BDC reminder: at the end of every session, run `cd ${BDC_HOME:-$HOME/.bdc} && git status --short | head -5` — if untracked/modified, mention it in ⚠️
 
-If `## Next` has no clear concrete action → ask the builder one question: "Where should the next session start?" — then finalize the handoff.
+If `## Next` has no clear concrete action → ask builder one question: "Where should the next session start?" — then finalize the handoff.
 
 ## Standards
 
-- **Do not auto-commit / push / open PRs / open issues** — this skill only writes files. Those are the builder's decisions.
+- **Do not auto-commit / push / open PRs / open issues** — this skill only writes files. Those are builder's decisions.
 - **Do not omit `kind: handoff` from frontmatter** — without the stamp, /pickup ignores the file. Treat this as the identity contract between writer and reader; everything else (sort order, badges, brief parsing) downstream depends on the file being recognized as a handoff first.
 - **Do not pad the body with narrative or "Why this matters" filler** — if a section has nothing real to say, omit it.
-- **Do not duplicate canonical rules in this skill body** — to change format, edit `core/standards/session-continuity.md`.
 - **Do not create a new dated file for an existing topic** — same topic = same file (filename is topic-slug, no date prefix; date is in frontmatter).
-- **Do not write to ad-hoc project handoff files** — resumable state belongs in stamped runtime handoff topic files.
+- **Do not write to `<project>/HANDOFF.md`** — the legacy Schema A path. Project-local handoffs are obsolete; everything goes to `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md`.
 
 ## Verification
 
@@ -154,11 +145,10 @@ If `## Next` has no clear concrete action → ask the builder one question: "Whe
 
 - A new dated handoff file is created for an existing topic.
 - `files_touched` ignores unstaged or untracked changes.
-- A substantial session has no decision/pitfall pass.
 
 ## Common Rationalizations
 
 | Rationalization | Response |
 |---|---|
 | "A short chat summary is enough." | Do not. Pattern: long-running validation work requires durable next-session state instead of chat-only summaries. |
-| "This topic changed, so create a new handoff file." | Do not unless it is a truly new topic. Pattern: fragile project-local prose handoffs are replaced by one stable `kind: handoff` identity stamp. |
+| "This topic changed, so create a new handoff file." | Do not unless it is a truly new topic. Incident: this skill's own anti-pattern history replaced fragile project-local Schema A with one stable `kind: handoff` identity stamp. |

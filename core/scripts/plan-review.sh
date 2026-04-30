@@ -60,13 +60,15 @@ def fail(message: str, code: int = 1) -> None:
     sys.exit(code)
 
 def normalized_plan_hash(raw: str) -> str:
-    normalized = re.sub(r"^- \[[ xX]\](\s+F\d{3}\.S\d+\b)", r"- [ ]\1", raw, flags=re.M)
+    normalized = re.sub(r"^- \[[ xX]\](\s+(?:F\d{3}\.)?S\d+\b)", r"- [ ]\1", raw, flags=re.M)
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 def target_root() -> Path:
-    match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
+    match = re.search(r"^> Target root:\s*(.+?)\s*$", text, re.M)
     if not match:
-        fail("plan missing target_root", 1)
+        match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
+    if not match:
+        fail("plan missing target root", 1)
     root = Path(match.group(1).strip())
     if not root.is_absolute():
         root = (plan.parent / root).resolve()

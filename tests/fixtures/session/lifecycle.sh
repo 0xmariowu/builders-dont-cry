@@ -19,7 +19,7 @@ test -s "$tmp/.bdc/events/maintenance.jsonl"
 
 "$ROOT/bin/bdc" watch-pr event example/repo 7 --type ci_running --payload "CI running" --root "$tmp" >/dev/null
 "$ROOT/bin/bdc" dispatch prompt --root "$tmp" >/tmp/bdc-dispatch-prompt.out
-grep -q "PR watch updates" /tmp/bdc-dispatch-prompt.out
+grep -q "since last prompt" /tmp/bdc-dispatch-prompt.out
 
 "$ROOT/bin/bdc" dispatch session-end --root "$tmp" --session session-a >/tmp/bdc-dispatch-end.out
 grep -q "session-registry: ended session-a" /tmp/bdc-dispatch-end.out

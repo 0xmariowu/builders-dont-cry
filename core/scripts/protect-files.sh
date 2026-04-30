@@ -1,55 +1,33 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/bash
+# protect-files.sh — PreToolUse hook: block edits to lockfiles and .git internals
+#
+# Matcher: Edit, Write (runs on all edit/write calls)
+# Extracts file_path from JSON stdin, checks against protected patterns.
+# Exit 0 = allow, Exit 2 = block.
 
-paths=()
-allow=0
+INPUT=$(cat 2>/dev/null || true)
 
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --path) paths+=("$2"); shift 2 ;;
-    --allow) allow=1; shift ;;
-    -h|--help)
-      printf 'protect-files.sh --path <path> [--allow]\n'
-      exit 0
-      ;;
-    *) printf 'protect-files: unknown arg: %s\n' "$1" >&2; exit 3 ;;
-  esac
-done
+# Extract file_path from JSON tool input
+FILE_PATH=$(echo "$INPUT" | sed -n 's/.*"file_path"[ ]*:[ ]*"\([^"]*\)".*/\1/p' | head -1)
 
-if [ "${#paths[@]}" -eq 0 ]; then
-  printf 'protect-files: at least one --path is required\n' >&2
-  exit 3
+if [ -z "$FILE_PATH" ]; then
+  exit 0  # Can't parse, fail open
 fi
 
-python3 - "$allow" ${paths[@]+"${paths[@]}"} <<'PY'
-import fnmatch
-import sys
-from pathlib import Path
+# Lockfiles — must use package manager, never edit directly
+case "$FILE_PATH" in
+  *pnpm-lock.yaml|*package-lock.json|*yarn.lock|*bun.lock|*Gemfile.lock|*poetry.lock|*Cargo.lock)
+    echo "[BLOCKED] Cannot edit lockfile directly. Use the package manager instead." >&2
+    exit 2
+    ;;
+esac
 
-allow = sys.argv[1] == "1"
-paths = [Path(item) for item in sys.argv[2:]]
-patterns = [
-    ".env",
-    ".env.*",
-    "*.pem",
-    "*.key",
-    "id_rsa",
-    "id_ed25519",
-    ".git/*",
-    "auth.json",
-    "history.jsonl",
-]
-blocked = []
-for path in paths:
-    rel = path.as_posix().lstrip("./")
-    name = path.name
-    if any(fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(name, pattern) for pattern in patterns):
-        blocked.append(rel)
+# .git internals — never touch
+case "$FILE_PATH" in
+  */.git/*|.git/*)
+    echo "[BLOCKED] Cannot edit .git internals." >&2
+    exit 2
+    ;;
+esac
 
-if blocked and not allow:
-    for item in blocked:
-        print(f"protect-files: protected path: {item}", file=sys.stderr)
-    sys.exit(1)
-
-print("protect-files: ok" + (" approved" if blocked else ""))
-PY
+exit 0

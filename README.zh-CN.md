@@ -94,16 +94,10 @@ BDC 的入口是流程。每个流程背后都有一个 Markdown skill 和一组
 | 执行一步 | `execute` | [execute](core/skills/execute/SKILL.md), [verification-before-completion](core/skills/verification-before-completion/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
 | 自主推进 | `autoloop` | [autoloop](core/skills/autoloop/SKILL.md) | `bdc autoloop --plan <plan>` |
 | 验证结果 | `verify` | [verify](core/skills/verify/SKILL.md) | `bdc verify --deep`, `bdc verify-personas`, `bdc verify-tags` |
-| 盯 PR | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-service`, `bdc pr-watch-backfill` |
+| 盯 PR | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-ensure-daemon`, `bdc pr-watch-backfill` |
 | 发布判断 | `ship` | [ship](core/skills/ship/SKILL.md) | `bdc ship`, `bdc approval-marker`, `bdc release-check`, `bdc build-dist` |
 | 接续上下文 | `handoff/pickup` | [handoff](core/skills/handoff/SKILL.md), [pickup](core/skills/pickup/SKILL.md) | `bdc handoff write`, `bdc pickup --list --human`, `bdc startup-resume`, `bdc handoff-diff` |
 | 健康检查 | `health` | [health](core/skills/health/SKILL.md) | `bdc doctor`, `bdc hook-health`, `bdc projection-check` |
-
-额外保留的 skills：
-
-| Skill | 什么时候用 |
-|---|---|
-| [skill-snapshot](core/skills/skill-snapshot/SKILL.md) | session 需要给下一个 agent 留下紧凑的交接快照 |
 
 ## 核心命令
 
@@ -175,7 +169,6 @@ builders-dont-cry/
 │   │   ├── pickup/
 │   │   ├── health/
 │   │   ├── using-bdc/
-│   │   ├── skill-snapshot/
 │   │   └── verification-before-completion/
 │   ├── agents/                      # read-only verification personas
 │   ├── standards/                   # plan, evidence, routing, safety rules

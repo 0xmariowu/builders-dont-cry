@@ -9,7 +9,8 @@ test -f "$ROOT/core/agents/verify-code-reviewer.md"
 test -f "$ROOT/core/agents/verify-test-engineer.md"
 test -f "$ROOT/core/agents/verify-security-auditor.md"
 grep -q "Read-only" "$ROOT/core/agents/verify-code-reviewer.md"
-grep -q "Disallowed behavior" "$ROOT/core/agents/verify-security-auditor.md"
+grep -q "Do not edit files" "$ROOT/core/agents/verify-security-auditor.md"
+grep -q "Do not print secret values" "$ROOT/core/agents/verify-security-auditor.md"
 
 git -C "$tmp" init >/dev/null
 printf 'fixture\n' > "$tmp/README.md"

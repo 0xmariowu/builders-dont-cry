@@ -21,7 +21,6 @@ required=(
   watch-pr
   health
   using-bdc
-  skill-snapshot
   verification-before-completion
 )
 for skill in "${required[@]}"; do

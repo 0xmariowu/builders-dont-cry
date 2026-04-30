@@ -29,7 +29,7 @@ EXCLUDED_PHRASES = [
     "media extraction",
     "media-to-text",
     "video-to-text",
-    "daily digest",
+    "daily content summary",
     "statusline",
     "usage monitor",
     "cost surface",

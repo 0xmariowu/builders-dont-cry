@@ -13,7 +13,7 @@ allowed-tools:
 
 ## Step 0: Escape Hatch
 
-If the builder says `别走流程`, `直接做`, `简单点`, or `不走地图`, do not run `/autoloop`. Acknowledge once and do the smallest direct action.
+If builder says `别走流程`, `直接做`, `简单点`, or `不走地图`, do not run `/autoloop`. Acknowledge once and do the smallest direct action.
 
 Exception: the escape hatch does not bypass safety gates for destructive changes, secret access, public upload, deploy, database migration, force push, or irreversible writes.
 
@@ -27,7 +27,7 @@ It may run:
 /execute -> /verify -> /ship
 ```
 
-It must not create a plan, expand scope, choose new dependencies, perform destructive actions, push, open a PR, or publish unless the active plan and `/ship` both say that action is in scope and the builder explicitly approves it.
+It must not create a plan, expand scope, choose new dependencies, perform destructive actions, push, open a PR, or publish unless the active plan and `/ship` both say that action is in scope and builder explicitly approves it.
 
 ## Preconditions
 
@@ -35,9 +35,9 @@ Before doing anything else:
 
 1. Resolve the active plan:
    ```bash
-   bdc plan resolve
+   bash ${BDC_HOME:-$HOME/.bdc}/scripts/active-plan-resolver.sh --single
    ```
-2. Confirm the plan is reviewed or explicitly approved by the builder.
+2. Confirm the plan is reviewed or explicitly approved by builder.
 3. Confirm at least one unchecked step remains.
 4. Confirm the plan has executable verify commands.
 5. Confirm no step asks for destructive work without explicit owner approval.
@@ -51,7 +51,7 @@ If any precondition fails, stop and report the exact missing condition. Do not d
 3. If `/verify` returns `APPROVE`, continue until the next boundary or until no unchecked steps remain.
 4. If `/verify` returns `REQUEST_CHANGES`, treat it as failure 1 and run one correction loop through `/execute`.
 5. If the correction loop still fails, or any stage accumulates two failures, stop and run `/handoff`.
-6. When the plan has no unchecked steps, run `/ship` for local-first go/no-go. Do not push, publish, or open a PR unless `/ship` asks for it and the builder confirms.
+6. When the plan has no unchecked steps, run `/ship` for local-first go/no-go. Do not push, publish, or open a PR unless `/ship` asks for it and builder confirms.
 
 ## Failure Budget
 
@@ -107,13 +107,13 @@ Autoloop:
 
 | Rationalization | Response |
 |---|---|
-| "The plan is probably approved because it exists." | Do not assume. Written plans are not approval markers; approval must be explicit. |
-| "One more retry might fix it." | Stop after the budget. Long-running validation work requires durable handoff state instead of unbounded continuation. |
+| "The plan is probably approved because it exists." | Do not assume. Incident: `standards/debugging.md` 2026-04-04 records written rules being ignored until hard gates enforced them; approval must be explicit. |
+| "One more retry might fix it." | Stop after the budget. Incident: `${BDC_HOME:-$HOME/.bdc}/handoff/skill-sandbox-test-suite.md` shows HDTS scale and spend-sensitive massive runs require durable handoff state instead of unbounded continuation. |
 
 ## References
 
-- `core/standards/roadmap.md`
-- `core/skills/execute/SKILL.md`
-- `core/skills/verify/SKILL.md`
-- `core/skills/ship/SKILL.md`
-- `core/skills/handoff/SKILL.md`
+- `${BDC_HOME:-$HOME/.bdc}/standards/roadmap.md`
+- `${BDC_HOME:-$HOME/.bdc}/skills/execute/SKILL.md`
+- `${BDC_HOME:-$HOME/.bdc}/skills/verify/SKILL.md`
+- `${BDC_HOME:-$HOME/.bdc}/skills/ship/SKILL.md`
+- `${BDC_HOME:-$HOME/.bdc}/skills/handoff/SKILL.md`

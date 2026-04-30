@@ -14,7 +14,7 @@ git -C "$tmp" add README.md
 git -C "$tmp" commit -m "Initial fixture" >/dev/null
 
 plan="$tmp/plan.md"
-sed "s#target_root: .#target_root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
+sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-plan.md" > "$plan"
 
 if "$ROOT/bin/bdc" plan check-review --plan "$plan" >/tmp/bdc-plan-check.out 2>/tmp/bdc-plan-check.err; then
   printf 'pre-approval-review: expected missing review failure\n' >&2
@@ -24,7 +24,7 @@ fi
 "$ROOT/bin/bdc" plan review --plan "$plan" --verdict APPROVE --summary "fixture approval" >/tmp/bdc-plan-review.out
 "$ROOT/bin/bdc" plan check-review --plan "$plan" | grep -q "approved"
 
-perl -0pi -e 's/- \\[ \\] F001\\.S1/- [x] F001.S1/' "$plan"
+perl -0pi -e 's/- \\[ \\] S1:/- [x] S1:/' "$plan"
 "$ROOT/bin/bdc" plan check-review --plan "$plan" | grep -q "approved"
 
 printf '\nChanged scope.\n' >> "$plan"

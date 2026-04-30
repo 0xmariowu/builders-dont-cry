@@ -13,7 +13,7 @@ git -C "$tmp" add README.md
 git -C "$tmp" commit -q -m init
 
 "$ROOT/core/scripts/pr-watch-auto-detect.sh" --root "$tmp" --command "git push origin HEAD" >/tmp/bdc-pr-auto-detect.out
-test -f "$tmp/.bdc/events/pr-events.jsonl"
-grep -q "watch_skip" "$tmp/.bdc/events/pr-events.jsonl"
+test -f "$tmp/.bdc/pr-events.jsonl"
+grep -q "watch_skip" "$tmp/.bdc/pr-events.jsonl"
 
 printf 'pr-watch-auto-detect: ok\n'

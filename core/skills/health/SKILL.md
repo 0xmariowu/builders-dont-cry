@@ -1,64 +1,64 @@
 ---
 name: health
-description: Use when the builder invokes /health, asks to check BDC harness health, asks whether the installed agent harness is stable, or asks for a no-spend local harness verification.
-when_to_use: Use for harness health checks. Do not use for normal project tests, GitHub CI, or application-specific build failures unless the question is about the harness itself.
-argument-hint: "[--quick|--baseline|--mock|--massive]"
+description: Use when builder invokes /health, asks to check BDC health, asks whether the installed BDC harness is stable, or asks for a no-spend local BDC verification.
+when_to_use: Use for BDC health checks. Do not use for normal project tests, GitHub CI, or application-specific build failures unless the question is about the BDC itself.
+argument-hint: "[--quick|--baseline|--maintainer]"
 user-invocable: true
 disable-model-invocation: true
 allowed-tools:
   - Bash
 ---
 
-# /health — Harness Health
+# /health — BDC Health
 
-Run the executable health checker. Do not judge harness health from memory.
+Run the executable health checker. Do not judge BDC health from memory.
 
-`/health` is the user-facing harness health entrypoint. It is intentionally local and no-spend by default.
+`/health` is the only user-facing BDC health entrypoint. It runs local deterministic checks by default. Remote sandbox validation is a maintainer release gate, not a separate user-facing skill.
 
 ## Default
 
-If the builder invokes `/health` with no argument, run:
+If builder invokes `/health` with no argument, run:
 
 ```bash
-bdc doctor
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/hook-health-check.sh
 ```
 
 Report:
 
 - whether the command passed
-- missing required files
-- degraded host features, such as missing GitHub CLI
-- the `mode quick-no-spend` line
+- hook install status
+- missing script or projection warnings
+- whether the result is local quick health or maintainer release evidence
 
 ## Arguments
 
 | Argument | Action |
 |---|---|
-| no argument | Run `bdc doctor`. Local only, no remote calls and no paid model calls. |
-| `--quick` | Treat as no argument and run `bdc doctor`. |
-| release-grade check | Run the repository release gates from `tests/smoke.sh` instead of inventing a health verdict. |
+| `--quick` | Run `hook-health-check.sh`. Local only, no remote spend. |
+| `--baseline` | Run the local release baseline if available: `tests/e2b/run-all.sh --offline` from the source repo, otherwise run `hook-health-check.sh`. |
+| `--maintainer` | Confirm the builder explicitly requested remote maintainer validation, then run the repo's remote validation command if the source repo is available and credentials are set. |
 
 ## Rules
 
-- Do not run remote validation or paid model calls from a vague health-check request. Instead run `bdc doctor`. Because: `/health` is the no-spend local gate.
-- Do not turn a quick-health pass into a release-grade green claim. Instead say that release readiness requires the full smoke and release-artifact gates. Because: doctor and release gates answer different questions.
-- Do not hide degraded host warnings. Quote the warning line and explain the operational meaning in one sentence.
+- Do not run remote maintainer validation from a vague health-check request. Instead run `--quick`. Because: remote validation may spend API budget.
+- Do not turn a quick-health pass into a release-grade green claim. Instead say whether the current result is local quick health or maintainer release evidence. Because: quick health and release validation answer different questions.
+- Do not hide baseline warnings. Instead quote the warning line and explain the operational meaning in one sentence.
 
 ## Verification
 
-- `/health` must run `bdc doctor`.
-- The output must include `mode quick-no-spend`.
-- Release-grade claims must cite `tests/smoke.sh` or equivalent release evidence.
+- `/health --quick` must run `hook-health-check.sh`.
+- `/health --baseline` must run local-only baseline checks when the source repo is available.
+- `/health --maintainer` requires explicit remote validation approval.
 
 ## Red Flags
 
-- A response judges harness health from memory.
+- A response judges BDC health from memory.
 - A quick-health pass is described as release-grade green.
-- A non-existent private health gate is treated as a separate user-facing skill.
+- Remote maintainer validation is treated as a separate user-facing skill.
 
 ## Common Rationalizations
 
 | Rationalization | Response |
 |---|---|
-| "Doctor passed, so this release is safe." | Do not collapse the facts. Doctor proves local harness shape; release readiness also needs smoke, artifact scan, and any project-specific checks. |
-| "Just run the expensive remote sweep to be sure." | Do not from a vague health request. `/health` is the no-spend gate; remote validation belongs to an explicit maintainer release checklist. |
+| "The last release gate was green, so current health is green." | Do not collapse the facts. Run the current health command and report fresh evidence. |
+| "Just run the expensive sandbox sweep to be sure." | Do not from a vague health request. `/health --quick` is the default no-spend gate; remote validation requires explicit approval. |

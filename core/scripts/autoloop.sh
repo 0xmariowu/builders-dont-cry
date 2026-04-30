@@ -58,9 +58,11 @@ def fail(message: str, code: int = 1) -> None:
     print(f"autoloop: {message}", file=sys.stderr)
     sys.exit(code)
 
-target_match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
+target_match = re.search(r"^> Target root:\s*(.+?)\s*$", text, re.M)
 if not target_match:
-    fail("plan missing target_root", 3)
+    target_match = re.search(r"^target_root:\s*(.+?)\s*$", text, re.M)
+if not target_match:
+    fail("plan missing target root", 3)
 
 target_root = Path(target_match.group(1).strip())
 if not target_root.is_absolute():
@@ -105,10 +107,21 @@ def section_after(header: str) -> str:
     next_header = re.search(r"\n## ", rest)
     return rest[: next_header.start()] if next_header else rest
 
-delivery = section_after("## Delivery Plan")
+delivery = section_after("## Delivery Plan") + "\n" + section_after("## Features")
 steps = []
 for line in delivery.splitlines():
     match = re.search(r"- \[ \]\s+(F\d{3}\.S\d+)\b", line)
+    if not match:
+        bare = re.search(r"- \[ \]\s+(S\d+):", line)
+        if bare:
+            feature = "F001"
+            steps.append({
+                "id": f"{feature}.{bare.group(1)}",
+                "line": line,
+                "run": (re.search(r"Run:\s*`([^`]+)`", line) or re.search(r"run:\s*`([^`]+)`", line)).group(1) if (re.search(r"Run:\s*`([^`]+)`", line) or re.search(r"run:\s*`([^`]+)`", line)) else "",
+                "verify": (re.search(r"(?:Verify:|← verify:)\s*`?([^`—]+)`?", line, re.I).group(1).strip() if re.search(r"(?:Verify:|← verify:)\s*`?([^`—]+)`?", line, re.I) else ""),
+            })
+            continue
     if not match:
         continue
     step = match.group(1)

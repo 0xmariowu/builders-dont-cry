@@ -2,7 +2,7 @@
 
 > Upstream: `addyosmani/agent-skills` `references/orchestration-patterns.md` at commit `19e49a094d79540e635b107cb3490926ddeac7a3`.
 > License: MIT, Copyright (c) 2025 Addy Osmani.
-> Local policy: keep upstream text intact; put the builder harness deltas in overlay files.
+> Local policy: keep upstream text intact; put builder BDC deltas in overlay files.
 
 Reference catalog of agent orchestration patterns this repo endorses, plus anti-patterns to avoid. Read this before adding a new slash command that coordinates multiple personas, or before introducing a new persona that "wraps" existing ones.
 
@@ -99,10 +99,10 @@ user runs:  /spec  →  /plan  →  /build  →  /test  →  /review  →  /ship
 
 ### 5. Research isolation (context preservation)
 
-When a task requires reading large amounts of material that shouldn't pollute the main context, spawn a research sub-agent that returns only a digest.
+When a task requires reading large amounts of material that shouldn't pollute the main context, spawn a research sub-agent that returns only a summary.
 
 ```
-main agent → research sub-agent (reads 50 files) → digest → main agent continues
+main agent → research sub-agent (reads 50 files) → summary → main agent continues
 ```
 
 **Use when:**
@@ -114,13 +114,13 @@ main agent → research sub-agent (reads 50 files) → digest → main agent con
 
 **Cost:** one isolated sub-agent context. Worth it any time the alternative is loading hundreds of files into the main context.
 
-**On hosts with built-in read-only exploration agents, use the native explorer** rather than defining a custom research persona. Native explorers are usually already constrained to read/search behavior and fit this pattern better than a bespoke persona. Define a custom research subagent only when the native explorer cannot express the needed domain-specific prompt.
+**On Claude Code, use the built-in `Explore` subagent** rather than defining a custom research persona. `Explore` runs on Haiku, is denied write/edit tools, and is purpose-built for this pattern. Define a custom research subagent only when `Explore` doesn't fit (e.g. you need a domain-specific system prompt the model wouldn't infer).
 
 ---
 
 ## Claude Code compatibility
 
-This catalog is harness-agnostic, but most readers will run it on Claude Code. Here's how each pattern maps onto Claude Code's primitives — and where the platform enforces our rules for us.
+This catalog is BDC-agnostic, but most readers will run it on Claude Code. Here's how each pattern maps onto Claude Code's primitives — and where the platform enforces our rules for us.
 
 ### Where personas live
 
@@ -165,9 +165,9 @@ Don't redefine these. Layer your specialist personas (code-reviewer, security-au
 
 ### Frontmatter restrictions for plugin agents
 
-Plugin subagents do **not** support the `hooks`, `mcpServers`, or `permissionMode` frontmatter fields — these are silently ignored. If a future persona needs any of those, the user must copy the file into `host user agents directory` or `$BDC_HOME/agents/` instead.
+Plugin subagents do **not** support the `hooks`, `mcpServers`, or `permissionMode` frontmatter fields — these are silently ignored. If a future persona needs any of those, the user must copy the file into `.claude/agents/` or `${BDC_HOME:-$HOME/.bdc}/agents/` instead.
 
-The fields that DO work in plugin agents are: `name`, `description`, `tools`, `disallowedTools`, `model`, `maxTurns`, `skills`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`. Use `model` per-persona only when the host supports it and the cost/quality tradeoff is intentional.
+The fields that DO work in plugin agents are: `name`, `description`, `tools`, `disallowedTools`, `model`, `maxTurns`, `skills`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`. Use `model` per-persona if you want to optimize cost (e.g. Haiku for `test-engineer` coverage scans, Sonnet for `code-reviewer`, Opus for `security-auditor`).
 
 ### Spawning multiple subagents in parallel
 
@@ -206,7 +206,7 @@ This is exactly the case the Agent Teams docs describe: *"With multiple independ
 
 ### Setup (one-time, per-environment)
 
-Agent Teams is experimental. In `$BDC_HOME/settings.json`:
+Agent Teams is experimental. In `${BDC_HOME:-$HOME/.bdc}/settings.json`:
 
 ```json
 {
@@ -277,7 +277,7 @@ Do **not** rebuild this as a `/debug` slash command that fans out subagents. Sub
 - Production-bound verdict on a known diff → use `/ship` (subagents).
 - One specialist perspective on one artifact → direct persona invocation.
 - Sequential lifecycle (spec → plan → build) → user-driven slash commands (Pattern 4).
-- Read-heavy research with a small digest → built-in `Explore` subagent.
+- Read-heavy research with a small summary → built-in `Explore` subagent.
 
 Reach for Agent Teams only when teammates **need** to challenge each other to produce the right answer.
 

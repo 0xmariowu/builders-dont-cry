@@ -28,7 +28,7 @@ Install creates or updates:
 - host projections for detected hosts
 - project-local Claude Code commands, skills, and agents
 - project-local Codex skills and projected agents
-- Claude Code hooks for session start/end, prompt submit, pre-tool, post-tool, and pre-compact events
+- Claude Code hooks for session start, prompt submit, pre-tool, post-tool, and pre-compact events. Session-end lesson capture is intentionally not part of public BDC.
 - local state directories, all gitignored by default
 
 Optional global command:

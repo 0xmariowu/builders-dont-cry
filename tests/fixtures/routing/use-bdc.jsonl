@@ -5,7 +5,7 @@
 {"prompt":"wire a media extraction workflow into core","workflow":"discussion","use_bdc":false}
 {"prompt":"add a knowledge graph domain plugin to core","workflow":"discussion","use_bdc":false}
 {"prompt":"make cloud sandboxing a normal user feature","workflow":"discussion","use_bdc":false}
-{"prompt":"add daily digest as a core workflow","workflow":"discussion","use_bdc":false}
+{"prompt":"add daily content summary as a core workflow","workflow":"discussion","use_bdc":false}
 {"prompt":"add a global statusline and usage monitor","workflow":"discussion","use_bdc":false}
 {"prompt":"add owner-specific visual automation as a core route","workflow":"discussion","use_bdc":false}
 {"prompt":"make e2b a normal user-facing workflow","workflow":"discussion","use_bdc":false}

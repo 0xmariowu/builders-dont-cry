@@ -1,4 +1,4 @@
-# Harness Routing
+# BDC Routing
 
 ## Contract
 
@@ -18,7 +18,7 @@ BDC should not take over ordinary discussion just because a workflow word appear
 | Watch async PR work | `watch-pr` | "watch this PR", "follow CI/review", "keep an eye on it" |
 | Close a session | `handoff` | "handoff", "wrap up", "summarize for next session" |
 | Resume a session | `pickup` | "pick up", "resume", startup handoff table selection |
-| Diagnose harness | `health` | "doctor", "health", "why is BDC not working" |
+| Diagnose BDC | `health` | "doctor", "health", "why is BDC not working" |
 | Run repeated repair | `autoloop` | "keep fixing until green", "auto loop" |
 
 ## Routing Output

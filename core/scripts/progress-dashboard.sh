@@ -50,15 +50,25 @@ steps_done = 0
 next_step = ""
 if current_plan and Path(current_plan).exists():
     text = Path(current_plan).read_text(encoding="utf-8")
+    current_feature = "F001"
     for line in text.splitlines():
+        feature_match = re.search(r"^###\s+(F\d{3}):", line)
+        if feature_match:
+            current_feature = feature_match.group(1)
         match = re.search(r"- \[([ xX])\]\s+(F\d{3}\.S\d+)\b", line)
+        bare_match = None if match else re.search(r"- \[([ xX])\]\s+(S\d+):", line)
+        if bare_match:
+            match = bare_match
+            step_id = f"{current_feature}.{bare_match.group(2)}"
+        else:
+            step_id = match.group(2) if match else ""
         if not match:
             continue
         steps_total += 1
         if match.group(1).lower() == "x":
             steps_done += 1
         elif not next_step:
-            next_step = match.group(2)
+            next_step = step_id
 
 latest_evidence = None
 if evidence.exists():

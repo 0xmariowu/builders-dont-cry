@@ -1,6 +1,6 @@
-# Execute TDD Cycle
+# EXECUTE TDD Cycle
 
-> Attribution/copy policy: examples in this file are local harness examples inspired by public TDD skill patterns; do not paste third-party prose wholesale. Keep copied material short, credited, and rewritten in execute voice.
+> Attribution/copy policy: examples in this file are local BDC examples inspired by public TDD skill patterns; do not paste third-party prose wholesale. Keep copied material short, credited, and rewritten in execute voice.
 
 This reference controls the test/implementation loop inside one `/execute` coding step.
 
@@ -26,7 +26,7 @@ Every RED assertion must carry an `oracle_source`.
 Good assertion note:
 
 ```text
-oracle_source: bug report, "bare S1 must fail because scope packet cannot map expected_files"
+oracle_source: bug report 2026-04-28, "bare S1 must fail because scope packet cannot map expected_files"
 ```
 
 Bad assertion note:
@@ -132,7 +132,7 @@ ImportError: No module named pytest
 SyntaxError: invalid syntax
 ```
 
-Import, collection, fixture, and environment failures do not count. Fix the test harness first, then rerun until the failure proves the assertion.
+Import, collection, fixture, and environment failures do not count. Fix the test BDC first, then rerun until the failure proves the assertion.
 
 ## Rule 8: GREEN
 
@@ -187,4 +187,4 @@ For every TDD mini-cycle, write evidence through `/execute`:
 - GREEN exit code
 - last 5 lines of GREEN output
 
-Use `execute-evidence.sh` where a packet exists. Chat prose is not enough.
+Use `evidence.sh` where a packet exists. Chat prose is not enough.

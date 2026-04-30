@@ -19,7 +19,6 @@ EXPECTED = {
     "pickup",
     "plan",
     "ship",
-    "skill-snapshot",
     "using-bdc",
     "verification-before-completion",
     "verify",
@@ -30,7 +29,7 @@ GENERIC_FORBIDDEN_PATTERNS = {
     "absolute home path": r"/(?:Users|home)/[^ \t\n\r\"'`]+",
     "host-private config path": r"~/\.(?:claude|codex|cursor)\b",
     "legacy nested script path": r"\$BDC_HOME/scripts/[^` \n]+/",
-    "private local state doc": r"\.bdc/(?:CLAUDE\.md|cross-project/|experience(?:/|`|\\b)|handoffs(?:/|`|\\b))",
+    "private local state doc": r"\.bdc/(?:CLAUDE\.md|experience(?:/|`|\\b)|handoffs(?:/|`|\\b))",
     "private lesson pointer": r"standards/lessons\.md",
 }
 
@@ -71,7 +70,7 @@ USING_BDC_FORBIDDEN_ROUTE_PATTERNS = [
     r"local vm",
     r"media extraction",
     r"knowledge graph",
-    r"daily digest",
+    r"daily content summary",
     r"statusline",
     r"usage monitor",
     r"cost surface",
@@ -144,9 +143,9 @@ def check_skill(path: Path) -> list[str]:
     if len(re.findall(r"^##\s+", text, re.M)) < 4:
         errors.append(f"{rel}: too few second-level sections")
     if DENY.search(text):
-        errors.append(f"{rel}: contains private or excluded harness terms")
+        errors.append(f"{rel}: contains private or excluded BDC terms")
     if contains_hashed_forbidden(text):
-        errors.append(f"{rel}: contains hashed private or excluded harness terms")
+        errors.append(f"{rel}: contains hashed private or excluded BDC terms")
     if skill_dir == "using-bdc":
         lowered = text.lower()
         for pattern in USING_BDC_FORBIDDEN_ROUTE_PATTERNS:
@@ -157,7 +156,7 @@ def check_skill(path: Path) -> list[str]:
                 errors.append(f"{rel}: local knowledge route must stay outside BDC core")
             if "| Create or improve a skill |" in line and "Out of BDC core" not in line:
                 errors.append(f"{rel}: contributor-tool route must stay outside BDC core")
-            if "| Check harness health |" in line and "bdc doctor" not in line:
+            if "| Check BDC health |" in line and "bdc doctor" not in line:
                 errors.append(f"{rel}: health route must use public bdc doctor")
 
     for match in re.finditer(r"`(references/[^`]+?\.md|helpers\.py|admin\.py|install\.md)`", text):
@@ -173,9 +172,9 @@ def check_public_markdown(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
     if DENY.search(text):
-        errors.append(f"{rel}: contains private or excluded harness terms")
+        errors.append(f"{rel}: contains private or excluded BDC terms")
     if contains_hashed_forbidden(text):
-        errors.append(f"{rel}: contains hashed private or excluded harness terms")
+        errors.append(f"{rel}: contains hashed private or excluded BDC terms")
     return errors
 
 

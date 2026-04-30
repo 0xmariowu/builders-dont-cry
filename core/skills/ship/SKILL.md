@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Use when the user explicitly invokes /ship or asks whether finished harness, code, docs, or release work is ready to ship, publish, merge, or close out.
+description: Use when the user explicitly invokes /ship or asks whether finished BDC, code, docs, or release work is ready to ship, publish, merge, or close out.
 when_to_use: Use after work is implemented and verified. Do not use for normal coding steps, early planning, or simple Q&A. If the user says 别走流程, 直接做, 简单点, or 不走地图, skip this skill unless release safety is genuinely at stake.
 argument-hint: "[--allow-large]"
 user-invocable: true
@@ -27,7 +27,7 @@ Decide whether the current work is ready to ship. `/ship` is local-first: it doe
 ## Process
 
 1. Determine project type and workflow:
-   - local harness / docs / config
+   - local BDC / docs / config
    - app or package
    - GitHub PR / publish / deploy workflow
 2. Gather evidence:
@@ -36,10 +36,10 @@ Decide whether the current work is ready to ship. `/ship` is local-first: it doe
    - latest `/verify` verdict if present
    - whether latest `/verify` verdict includes `Verified HEAD: <short-sha>` matching current HEAD
    - latest test/lint/health evidence
-3. For harness changes:
+3. For BDC changes:
    - default: run or require `/health --quick`
    - release-grade: require explicit owner approval before `/health --massive`
-   - do not bypass `/health` by directly invoking BDC health gate internals
+   - do not bypass `/health` by directly invoking HDTS internals
 4. Apply size and intent gate.
 5. Return GO / NO-GO with rollback or restore plan.
 
@@ -47,7 +47,7 @@ Decide whether the current work is ready to ship. `/ship` is local-first: it doe
 
 `/ship` consumes `/verify`; it does not re-run code/test/security fan-out by default.
 
-For non-trivial code, harness behavior, release, merge, publish, or deploy work:
+For non-trivial code, BDC behavior, release, merge, publish, or deploy work:
 
 1. Get current HEAD with `git rev-parse --short HEAD` when inside a git repository.
 2. Find the latest `/verify` verdict in the current context or a project-local verify marker if one exists.
@@ -82,7 +82,7 @@ Next action:
 
 - The output includes GO or NO-GO.
 - The output includes evidence, blockers, risks accepted, and rollback / restore plan.
-- Harness work uses `/health --quick` by default and does not call BDC health gate internals directly.
+- BDC work uses `/health --quick` by default and does not call HDTS internals directly.
 - Non-trivial work either cites a fresh `/verify` verdict for current HEAD or returns `NO-GO`.
 
 ## Red Flags
@@ -96,12 +96,12 @@ Next action:
 
 | Rationalization | Response |
 |---|---|
-| "Tests passed, so ship it." | Do not. written rules decayed until hooks/review gates enforced them; ship needs evidence plus risk/rollback judgment. |
-| "It is local harness work, so no release gate is needed." | Advisory false. Harness changes still need `bdc doctor`, skill/rule lint, smoke, artifact scan, and any project-specific release gates before claiming readiness. |
+| "Tests passed, so ship it." | Do not. Incident: `standards/debugging.md` 2026-04-04 says written rules decayed until hooks/review gates enforced them; ship needs evidence plus risk/rollback judgment. |
+| "It is local BDC work, so no release gate is needed." | Advisory false. BDC readiness still needs fresh health, release, privacy, and smoke evidence before any public claim. |
 
 ## Anti-patterns
 
 - Do not treat "tests passed" as "ready to ship". Because: release readiness also needs scope, risk, and rollback judgment.
-- Do not create a PR for local-only harness work by default. Because: this repo is often operated as a local synced harness.
-- Do not call BDC health gate scripts directly from `/ship`. Because: `/health` is the user-facing health entrypoint and owns the health evidence contract.
+- Do not create a PR for local-only BDC work by default. Because: this repo is often operated as a local synced BDC.
+- Do not call HDTS scripts directly from `/ship`. Because: `/health` is the user-facing health entrypoint and owns the health evidence contract.
 - Do not re-run code-reviewer, test-engineer, or security-auditor inside `/ship` by default. Because: `/verify` owns quality fan-out; `/ship` owns release judgment.

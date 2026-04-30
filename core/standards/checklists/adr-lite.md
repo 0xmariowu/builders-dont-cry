@@ -1,6 +1,6 @@
 # ADR Lite
 
-Local the builder harness overlay. Use with `[adr]` when a change makes an architecture, storage, protocol, model-routing, or safety-boundary decision that future sessions will need to remember.
+Local builder BDC overlay. Use with `[adr]` when a change makes an architecture, storage, protocol, model-routing, or safety-boundary decision that future sessions will need to remember.
 
 ## Write an ADR When
 
@@ -32,4 +32,4 @@ Revisit if <specific condition>.
 ## Do Not
 
 - Do not write ADRs for obvious one-line choices. Because: noise makes the real decisions harder to find.
-- Do not bury a decision only in a chat transcript. Because: future harness sessions start from files, not memory.
+- Do not bury a decision only in a chat transcript. Because: future BDC sessions start from files, not memory.

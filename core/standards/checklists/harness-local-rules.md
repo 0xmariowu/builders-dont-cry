@@ -1,6 +1,6 @@
-# Harness Local Checklist Routing
+# BDC Local Checklist Routing
 
-This file maps the builder plan tags and entry skills to checklist references.
+This file maps builder plan tags and entry skills to checklist references.
 
 ## Tag Routing
 
@@ -22,7 +22,7 @@ Browser automation or web-content review should also load `../browser-security-b
 - `/execute`: executes step tags; does not invent new architecture choices inside the atomic window.
 - `/verify`: reviews diff against tags, expected files, and evidence.
 - `/ship`: applies readiness, rollback, size, and intent gates.
-- `/health`: checks harness health; BDC release validation suite remains the backend test suite.
+- `/health`: checks BDC health; HDTS remains the backend test suite.
 
 ## Always-On Boundary
 
