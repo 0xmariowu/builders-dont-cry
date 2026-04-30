@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pr-ci-fix-trigger.sh — PR CI 失败自动修复 agent 触发器
 #
-# watch-pr-loop.sh 检测到 "CI 有 FAILURE 且不是人类 CHANGES_REQUESTED" 时调用本
+# pr-watch-loop.sh 检测到 "CI 有 FAILURE 且不是人类 CHANGES_REQUESTED" 时调用本
 # 脚本. 跟 pr-resolve-trigger.sh 是兄弟脚本: 拉 PR meta + 失败 check 列表 + diff,
 # 编 prompt 让 codex 自己 `gh run view --log-failed` 看日志, 定位+修代码+push.
 #

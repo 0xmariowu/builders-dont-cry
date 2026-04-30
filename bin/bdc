@@ -77,7 +77,7 @@ Usage:
   bdc handoff-diff --root <path>
   bdc startup-resume [--root <path>] [--human]
   bdc watch-pr <register|daemon|flush|status|auto-remediate|post-merge|ignore|unignore>
-  bdc pr-auto-register --repo <owner/name> --pr <n>
+  bdc pr-watch-register <owner/name> <n> <reason>
   bdc pr-watch-backfill --mock-state <json>
   bdc pr-events-flush [--root <path>]
   bdc pr-watch-daemon [watch-pr daemon args]
@@ -272,8 +272,8 @@ YAML
   watch-pr)
     exec "$ROOT/core/scripts/watch-pr.sh" "$@"
     ;;
-  pr-auto-register)
-    exec "$ROOT/core/scripts/pr-auto-register.sh" "$@"
+  pr-watch-register)
+    exec "$ROOT/core/scripts/pr-watch-register.sh" "$@"
     ;;
   pr-watch-backfill)
     exec "$ROOT/core/scripts/pr-watch-backfill.sh" "$@"

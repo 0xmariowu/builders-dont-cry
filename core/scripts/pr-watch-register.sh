@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# watch-pr-register.sh — register a PR for the daemon to watch.
+# pr-watch-register.sh — register a PR for the daemon to watch.
 #
 # Idempotent. Safe to call repeatedly from hooks. Writes a meta file to
 # $PR_WATCH_STATE_DIR/active/<slug>-<pr>.meta and ensures the daemon is
 # running. Daemon discovers the PR on its next tick.
 #
-# Usage: bash watch-pr-register.sh <repo> <pr> <reason>
+# Usage: bash pr-watch-register.sh <repo> <pr> <reason>
 
 set -uo pipefail
 
@@ -16,18 +16,18 @@ is_ignored() {
   [ -f "${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}/ignored/${slug}-${pr}.json" ]
 }
 
-REPO="${1:?usage: watch-pr-register.sh <repo> <pr> <reason>}"
-PR="${2:?usage: watch-pr-register.sh <repo> <pr> <reason>}"
+REPO="${1:?usage: pr-watch-register.sh <repo> <pr> <reason>}"
+PR="${2:?usage: pr-watch-register.sh <repo> <pr> <reason>}"
 REASON="${3:-unspecified}"
 
 STATE_DIR="${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}"
-ENSURE_SCRIPT="${PR_WATCH_ENSURE_DAEMON:-$(dirname "$0")/watch-pr-ensure-daemon.sh}"
+ENSURE_SCRIPT="${PR_WATCH_ENSURE_DAEMON:-$(dirname "$0")/pr-watch-ensure-daemon.sh}"
 VALIDATE_REMOTE="${PR_WATCH_VALIDATE_REMOTE:-1}"
 
 validate_pr_number() {
   case "$PR" in
     ''|*[!0-9]*)
-      echo "watch-pr-register: PR number must be numeric, got: $PR" >&2
+      echo "pr-watch-register: PR number must be numeric, got: $PR" >&2
       return 2
       ;;
   esac
@@ -36,17 +36,17 @@ validate_pr_number() {
 validate_remote_pr() {
   [ "$VALIDATE_REMOTE" = "0" ] && return 0
   if ! command -v gh >/dev/null 2>&1; then
-    echo "watch-pr-register: gh not found; cannot validate ${REPO}#${PR}" >&2
+    echo "pr-watch-register: gh not found; cannot validate ${REPO}#${PR}" >&2
     return 2
   fi
 
   local got
   if ! got=$(gh pr view "$PR" --repo "$REPO" --json number --jq '.number' 2>/dev/null); then
-    echo "watch-pr-register: PR not found or inaccessible: ${REPO}#${PR}" >&2
+    echo "pr-watch-register: PR not found or inaccessible: ${REPO}#${PR}" >&2
     return 4
   fi
   if [ "$got" != "$PR" ]; then
-    echo "watch-pr-register: PR validation mismatch for ${REPO}#${PR} (gh returned ${got:-empty})" >&2
+    echo "pr-watch-register: PR validation mismatch for ${REPO}#${PR} (gh returned ${got:-empty})" >&2
     return 4
   fi
 }

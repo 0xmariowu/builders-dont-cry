@@ -16,7 +16,7 @@ print_deprecation() {
   echo "Reason: payload (required_pull_request_reviews + empty contexts)" >&2
   echo "        would overwrite real GitHub state." >&2
   echo "Current contract is 二件套 (status_checks + conversation_resolution);" >&2
-  echo "see tests/e2e-full-flow.sh F001 and docs/OVERVIEW.md." >&2
+  echo "see tests/fixtures/watch-pr/service-install.sh and docs/pr-automation/docs-OVERVIEW.md." >&2
   echo "Run with --apply only to see the abort guard." >&2
 }
 
@@ -24,7 +24,7 @@ abort_apply() {
   echo "ERROR: --apply is blocked because this deprecated payload is unsafe." >&2
   echo "It would overwrite required_status_checks.contexts with an empty list." >&2
   echo "Current contract is 二件套 (status_checks + conversation_resolution);" >&2
-  echo "see tests/e2e-full-flow.sh F001 and docs/OVERVIEW.md." >&2
+  echo "see tests/fixtures/watch-pr/service-install.sh and docs/pr-automation/docs-OVERVIEW.md." >&2
 }
 
 if (($# == 0)); then

@@ -19,7 +19,7 @@ Responsibilities (all cheap, all return 2xx within 10s):
      issue is a PR).
   4. Extract repo + PR number; append a one-line dirty marker to
      ${BDC_HOME:-$HOME/.bdc}/watch-pr-dirty.jsonl.
-  5. Optionally call watch-pr-register.sh to make sure the PR is
+  5. Optionally call pr-watch-register.sh to make sure the PR is
      enrolled with the daemon.
 
 Explicitly NOT done here:
@@ -47,12 +47,13 @@ from typing import Optional
 # --- config (env-overridable) ---
 
 HOME = Path(os.environ.get("HOME", "<home>"))
+BDC_HOME = Path(os.environ.get("BDC_HOME", str(HOME / ".bdc")))
 WEBHOOK_PATH = os.environ.get("PR_WEBHOOK_PATH", "/github/webhook")
-DIRTY_FILE = Path(os.environ.get("PR_WATCH_DIRTY_FILE", str(HOME / ".claude" / "watch-pr-dirty.jsonl")))
-SEEN_FILE = Path(os.environ.get("PR_WEBHOOK_SEEN_FILE", str(HOME / ".claude" / "pr-webhook-deliveries.jsonl")))
+DIRTY_FILE = Path(os.environ.get("PR_WATCH_DIRTY_FILE", str(BDC_HOME / "watch-pr-dirty.jsonl")))
+SEEN_FILE = Path(os.environ.get("PR_WEBHOOK_SEEN_FILE", str(BDC_HOME / "pr-webhook-deliveries.jsonl")))
 REGISTER_SCRIPT = Path(os.environ.get(
     "PR_WATCH_REGISTER_SCRIPT",
-    str(HOME / ".claude" / "scripts" / "watch-pr-register.sh"),
+    str(BDC_HOME / "scripts" / "pr-watch-register.sh"),
 ))
 SEEN_RETENTION = int(os.environ.get("PR_WEBHOOK_SEEN_RETENTION", "10000"))
 

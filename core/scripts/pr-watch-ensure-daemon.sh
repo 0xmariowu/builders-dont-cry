@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# watch-pr-ensure-daemon.sh — start watch-pr-daemon.sh if it is not
+# pr-watch-ensure-daemon.sh — start pr-watch-daemon.sh if it is not
 # already running. Idempotent. Safe to call from hooks.
 
 set -uo pipefail
 
 LOCK="${PR_WATCH_DAEMON_LOCK:-/tmp/pr-automation-daemon.lock}"
-DAEMON="${PR_WATCH_DAEMON_SCRIPT:-$(dirname "$0")/watch-pr-daemon.sh}"
-LOG="${PR_WATCH_DAEMON_LOG:-/tmp/watch-pr-daemon.log}"
+DAEMON="${PR_WATCH_DAEMON_SCRIPT:-$(dirname "$0")/pr-watch-daemon.sh}"
+LOG="${PR_WATCH_DAEMON_LOG:-/tmp/pr-watch-daemon.log}"
 STATE_DIR="${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}"
 AUTO_RESTART="${PR_WATCH_AUTO_RESTART:-1}"
 

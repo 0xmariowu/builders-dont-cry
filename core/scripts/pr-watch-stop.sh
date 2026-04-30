@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# watch-pr-stop.sh - manually stop daemon discovery for one PR.
+# pr-watch-stop.sh - manually stop daemon discovery for one PR.
 #
-# Usage: bash scripts/watch-pr-stop.sh <repo> <pr> "<reason>"
+# Usage: bash scripts/pr-watch-stop.sh <repo> <pr> "<reason>"
 
 set -uo pipefail
 
 usage() {
-  echo "usage: watch-pr-stop.sh <repo> <pr> <reason>" >&2
+  echo "usage: pr-watch-stop.sh <repo> <pr> <reason>" >&2
 }
 
 if [ "$#" -ne 3 ]; then
@@ -21,14 +21,14 @@ REASON="$3"
 case "$REPO" in
   */*) ;;
   *)
-    echo "watch-pr-stop: repo must be owner/name" >&2
+    echo "pr-watch-stop: repo must be owner/name" >&2
     exit 2
     ;;
 esac
 
 case "$PR" in
   ''|*[!0-9]*)
-    echo "watch-pr-stop: pr must be digits" >&2
+    echo "pr-watch-stop: pr must be digits" >&2
     exit 2
     ;;
 esac

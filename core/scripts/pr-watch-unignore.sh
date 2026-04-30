@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# watch-pr-unignore.sh - allow daemon discovery for one manually stopped PR.
+# pr-watch-unignore.sh - allow daemon discovery for one manually stopped PR.
 #
-# Usage: bash scripts/watch-pr-unignore.sh <repo> <pr>
+# Usage: bash scripts/pr-watch-unignore.sh <repo> <pr>
 
 set -uo pipefail
 
 usage() {
-  echo "usage: watch-pr-unignore.sh <repo> <pr>" >&2
+  echo "usage: pr-watch-unignore.sh <repo> <pr>" >&2
 }
 
 if [ "$#" -ne 2 ]; then
@@ -20,21 +20,21 @@ PR="$2"
 case "$REPO" in
   */*) ;;
   *)
-    echo "watch-pr-unignore: repo must be owner/name" >&2
+    echo "pr-watch-unignore: repo must be owner/name" >&2
     exit 2
     ;;
 esac
 
 case "$PR" in
   ''|*[!0-9]*)
-    echo "watch-pr-unignore: pr must be digits" >&2
+    echo "pr-watch-unignore: pr must be digits" >&2
     exit 2
     ;;
 esac
 
 STATE_DIR="${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}"
 PR_EVENTS_FILE="${PR_EVENTS_FILE:-${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl}"
-REGISTER_SCRIPT="${PR_WATCH_REGISTER_SCRIPT:-$(dirname "$0")/watch-pr-register.sh}"
+REGISTER_SCRIPT="${PR_WATCH_REGISTER_SCRIPT:-$(dirname "$0")/pr-watch-register.sh}"
 slug="${REPO//\//-}"
 ignored="$STATE_DIR/ignored/${slug}-${PR}.json"
 

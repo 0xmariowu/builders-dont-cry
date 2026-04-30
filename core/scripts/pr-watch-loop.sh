@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# watch-pr-loop.sh — 后台 watch 一个 PR 的全部状态
+# pr-watch-loop.sh — 后台 watch 一个 PR 的全部状态
 #
-# Usage: bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-loop.sh <repo> <pr-number>
+# Usage: bash ${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-loop.sh <repo> <pr-number>
 #   <repo>: owner/repo (e.g. example/repo)
 #   <pr-number>: PR number
 #
@@ -39,14 +39,14 @@ unset GITHUB_TOKEN || true
 
 # Resolve the script's real directory (following symlinks) so sibling-script
 # lookups for pr-ci-fix-trigger.sh / pr-resolve-trigger.sh keep working when
-# watch-pr-loop.sh is invoked via a symlink (e.g. ${BDC_HOME:-$HOME/.bdc}/scripts/...).
+# pr-watch-loop.sh is invoked via a symlink (e.g. ${BDC_HOME:-$HOME/.bdc}/scripts/...).
 # macOS bash 3.2 has no `readlink -f`, so walk the chain by hand.
 _self="${BASH_SOURCE[0]}"
 _depth=0
 while [ -L "$_self" ]; do
   _depth=$((_depth + 1))
   if [ "$_depth" -gt 40 ]; then
-    echo "watch-pr-loop: symlink chain exceeds 40 hops at $_self, aborting" >&2
+    echo "pr-watch-loop: symlink chain exceeds 40 hops at $_self, aborting" >&2
     exit 1
   fi
   _target=$(readlink "$_self")
@@ -58,8 +58,8 @@ done
 SCRIPT_DIR="$(cd "$(dirname "$_self")" && pwd)"
 unset _self _target _depth
 
-REPO="${1:?usage: watch-pr-loop.sh <repo> <pr-number>}"
-PR="${2:?usage: watch-pr-loop.sh <repo> <pr-number>}"
+REPO="${1:?usage: pr-watch-loop.sh <repo> <pr-number>}"
+PR="${2:?usage: pr-watch-loop.sh <repo> <pr-number>}"
 INTERVAL="${WATCH_INTERVAL:-30}"
 WATCH_IDLE_EXIT_SEC="${WATCH_IDLE_EXIT_SEC:-3600}"
 WATCH_STALE_HEARTBEAT_SEC="${WATCH_STALE_HEARTBEAT_SEC:-1800}"
@@ -80,7 +80,7 @@ claim_lockfile() {
       ''|*[!0-9]*) ;;
       *)
         if kill -0 "$existing_pid" 2>/dev/null; then
-          echo "watch-pr-loop: watcher already running for ${REPO}#${PR} (pid=$existing_pid)" >&2
+          echo "pr-watch-loop: watcher already running for ${REPO}#${PR} (pid=$existing_pid)" >&2
           exit 0
         fi
         ;;

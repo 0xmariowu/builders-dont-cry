@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.builder.watch-pr-daemon</string>
+  <string>com.builder.pr-watch-daemon</string>
 
   <key>ProgramArguments</key>
   <array>

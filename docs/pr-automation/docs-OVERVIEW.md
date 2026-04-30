@@ -1,6 +1,6 @@
 # pr-automation — 完整概览
 
-> 项目根目录: `<projects-root>/pr-automation/`
+> Public BDC location: `docs/pr-automation/` for notes, `core/scripts/` for runtime scripts.
 > 当前架构: **v7 (单进程 daemon) + webhook hybrid accelerator (可选)**
 > 触发 / 数据流核心: hook 自启 daemon · jsonl 持久化 · prompt 注入
 
@@ -24,86 +24,77 @@ Claude Code 在写代码、push、开 PR 之后，AI 本身**不会**主动盯 P
 
 ### 范围（什么不做）
 - 不做 GitHub 第三方集成（不发 Slack / 邮件）
-- 不做"全公司多 repo 平台"（只服务builder自己 4 个 active repo）
+- 不做"全公司多 repo 平台"（只服务 builder 配置的 active repos）
 - **不把 webhook 当唯一真相源** — webhook 只是加速器；polling daemon 仍是兜底，理由见 § 8
 
 ---
 
 ## 2. 完整文件清单（绝对路径）
 
-### 2.1 项目本体（git 仓库）
+### 2.1 Public BDC layout
 
 ```
-<projects-root>/pr-automation/
-├── README.md                                     # v5 旧介绍（保留作历史）
-├── CHANGELOG.md
-├── .gitignore
-├── .git/
+builders-dont-cry/
+├── docs/pr-automation/
+│   ├── README.md
+│   ├── CHANGELOG.md
+│   └── docs-OVERVIEW.md                          # 本文档
 │
-├── docs/
-│   └── OVERVIEW.md                               # 本文档
-│
-├── scripts/                                      # 11 个脚本
+├── core/scripts/                                 # PR watch runtime scripts
 │   │  ── v7 daemon 路径（主路径） ──
-│   ├── watch-pr-daemon.sh                        # 单进程 daemon，一把扫所有 active PR
-│   ├── watch-pr-register.sh                      # 写 active/<slug>-<pr>.meta + ensure daemon
-│   ├── watch-pr-ensure-daemon.sh                 # 单实例锁 + nohup 启 daemon
+│   ├── pr-watch-daemon.sh                        # 单进程 daemon，一把扫所有 active PR
+│   ├── pr-watch-register.sh                      # 写 active/<slug>-<pr>.meta + ensure daemon
+│   ├── pr-watch-ensure-daemon.sh                 # 单实例锁 + nohup 启 daemon
 │   ├── auto-watch-on-push.sh                     # PostToolUse hook → register（fallback 走 v5）
 │   ├── session-start-backfill-watch.sh           # SessionStart hook → register 漏网 PR
 │   │  ── webhook accelerator（可选） ──
 │   ├── pr-webhook-server.py                      # HTTP 接收，HMAC + dedup + dirty marker
-│   ├── setup-webhooks.sh                         # gh api 创建 4 repo webhook，--dry-run 默认
+│   ├── setup-webhooks.sh                         # gh api 创建 configured repo webhooks，--dry-run 默认
 │   │  ── launchd 安装（可选） ──
 │   ├── install-launchd.sh                        # 安装 daemon plist，--dry-run 默认
 │   │  ── 自动 agent triggers（不变） ──
 │   ├── pr-resolve-trigger.sh                     # review thread 自动 resolve
 │   ├── pr-ci-fix-trigger.sh                      # CI 失败自动修复
 │   │  ── legacy / deprecated ──
-│   ├── watch-pr-loop.sh                          # v5 per-PR 进程，留作 fallback
+│   ├── pr-watch-loop.sh                          # v5 per-PR 进程，留作 fallback
 │   ├── session-start-watching.sh                 # legacy v4，保留兼容
-│   └── setup-branch-protection.sh                # deprecated；--apply 阻断，e2e F001 二件套接管验证
+│   └── setup-branch-protection.sh                # deprecated；--apply 阻断，public fixtures 接管验证
 │
-├── launchd/
-│   └── com.builder.watch-pr-daemon.plist          # KeepAlive=true 的 launchd plist 模板
+├── core/launchd/
+│   └── com.builder.pr-watch-daemon.plist          # KeepAlive=true 的 launchd plist 模板
 │
-└── tests/                                        # 9 个测试 + fixtures
-    ├── test-watch-loop.sh                        # legacy v5 watch loop（仍跑，14 cases）
-    ├── test-watch-daemon.sh                      # v7 daemon（11 cases，含 dirty marker）
-    ├── test-auto-watch-on-push.sh                # hook → register 路径 + fallback (10 cases)
-    ├── test-events-flush.sh                      # v6 dashboard flush (10 cases)
-    ├── test-cross-session.sh                     # daemon 跨 subshell 存活 (3)
-    ├── test-fast-merge-race.sh                   # PR #395 快速 merge 复现 (5)
-    ├── test-concurrent-push.sh                   # 3 hook → 1 meta + 1 daemon (3)
-    ├── test-webhook-server.py                    # webhook server (17 cases)
-    ├── e2e-full-flow.sh                          # v5 端到端
-    ├── fixtures/webhook/                         # 4 个 GitHub event 样本
-    │   ├── pull_request_synchronize.json
-    │   ├── workflow_run_completed.json
-    │   ├── issue_comment_on_issue.json
-    │   └── issue_comment_on_pr.json
-    └── e2b/
-        ├── release.yaml
-        └── mock-gh.sh
+└── tests/fixtures/watch-pr/                       # Public BDC regression fixtures
+    ├── daemon-mock.sh
+    ├── daemon-supervision.sh
+    ├── auto-register.sh
+    ├── auto-detect.sh
+    ├── events-flush.sh
+    ├── backfill.sh
+    ├── post-merge.sh
+    ├── auto-remediation.sh
+    ├── ignore-lifecycle.sh
+    ├── webhook-server.py
+    └── webhook-setup.sh
 ```
 
-### 2.2 Symlinks 进 ${BDC_HOME:-$HOME/.bdc}/scripts/（Claude Code BDC 实际调用的路径）
+### 2.2 Installed runtime copies in `${BDC_HOME:-$HOME/.bdc}/scripts/`
 
 ```
-<agent-home>/scripts/auto-watch-on-push.sh           → ../Projects/pr-automation/scripts/auto-watch-on-push.sh
-<agent-home>/scripts/watch-pr-loop.sh                → ../Projects/pr-automation/scripts/watch-pr-loop.sh    (legacy fallback)
-<agent-home>/scripts/watch-pr-daemon.sh              → ../Projects/pr-automation/scripts/watch-pr-daemon.sh  (v7 主)
-<agent-home>/scripts/watch-pr-register.sh            → ../Projects/pr-automation/scripts/watch-pr-register.sh
-<agent-home>/scripts/watch-pr-ensure-daemon.sh       → ../Projects/pr-automation/scripts/watch-pr-ensure-daemon.sh
-<agent-home>/scripts/watch-pr-stop.sh                → ../Projects/pr-automation/scripts/watch-pr-stop.sh
-<agent-home>/scripts/watch-pr-unignore.sh            → ../Projects/pr-automation/scripts/watch-pr-unignore.sh
-<agent-home>/scripts/pr-events-flush.sh              → ../Projects/pr-automation/scripts/pr-events-flush.sh
-<agent-home>/scripts/session-start-backfill-watch.sh → ../Projects/pr-automation/scripts/session-start-backfill-watch.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/auto-watch-on-push.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-loop.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-daemon.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-register.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-ensure-daemon.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-stop.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-unignore.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/pr-events-flush.sh
+${BDC_HOME:-$HOME/.bdc}/scripts/session-start-backfill-watch.sh
 ```
 
 ### 2.3 Skill 入口
 
 ```
-<agent-home>/skills/watch-pr/SKILL.md     # builder /watch-pr 命令的入口（仍是 v5 文案，待更新）
+${BDC_HOME:-$HOME/.bdc}/skills/watch-pr/SKILL.md
 ```
 
 ### 2.4 运行时数据 / 状态文件
@@ -125,8 +116,8 @@ Claude Code 在写代码、push、开 PR 之后，AI 本身**不会**主动盯 P
 | `/tmp/pr-agent-<slug>-<pr>.lock` | resolve / ci-fix trigger 互斥 | trigger 完成后清 |
 | `/tmp/pr-agent-spawn-<slug>-<pr>.log` | trigger spawn stdout/stderr | 永久（手动清）|
 | `${BDC_HOME:-$HOME/.bdc}/pr-resolve-logs/` | resolve / ci-fix trigger 详细日志 | 永久 |
-| `~/Library/LaunchAgents/com.builder.watch-pr-daemon.plist` | launchd plist（仅当 install-launchd --apply 后存在）| 用 `install-launchd.sh --unload` 删 |
-| `/tmp/watch-pr-daemon.log` | daemon stdout/stderr | 永久（手动清）|
+| `~/Library/LaunchAgents/com.builder.pr-watch-daemon.plist` | launchd plist（仅当 install-launchd --apply 后存在）| 用 `install-launchd.sh --unload` 删 |
+| `/tmp/pr-watch-daemon.log` | daemon stdout/stderr | 永久（手动清）|
 
 ### 2.5 Hook 配置（在 `<agent-home>/settings.json` 里的关联点）
 
@@ -167,8 +158,8 @@ tests/fixtures/watch-pr/
 ### v4 (2026-04-25 早) — 起点
 PostToolUse hook emit hint，AI 用 `Bash run_in_background:true` 启 watch loop。
 
-### PR #395 事故 (2026-04-25)
-PR 7 秒就 merge，session 4:58 结束，watch loop **从来没启动过**。AI 在启动链路里 = 不可靠。
+### Fast-merge incident (2026-04-25)
+PR 很快 merge，session 很快结束，watch loop **从来没启动过**。AI 在启动链路里 = 不可靠。
 
 ### v5 (2026-04-25 晚) — 解耦
 hook 自己 nohup + disown 起 watch，AI 不在启动链路里。`pr-events.jsonl` 持久化通道 + UserPromptSubmit flush hook。
@@ -183,10 +174,10 @@ auto-resolve / ci-fix trigger，敏感路径转人工。
 flush 输出从 changelog 改 dashboard + diff。
 
 ### **v7 (2026-04-27) — 单进程 daemon**
-- 把 N 个 nohup watch-pr-loop.sh 收成一个 daemon
+- 把 N 个 nohup pr-watch-loop.sh 收成一个 daemon
 - daemon 一把扫所有 active PR（registered ∪ gh pr list 联合集，避免 open-then-merge 漏掉）
 - 每个 PR 仍写 `/tmp/watch-pr-<slug>-<pr>.lock`，flush hook dashboard 渲染契约不变
-- `watch-pr-loop.sh` 留作 fallback，register 脚本缺失时 hook 自动走旧路径
+- `pr-watch-loop.sh` 留作 fallback，register 脚本缺失时 hook 自动走旧路径
 - 可选 launchd plist 让 daemon 笔记本醒来自动续命（默认不 load）
 
 ### **v7.1 (2026-04-27) — webhook hybrid accelerator**
@@ -208,12 +199,12 @@ PostToolUse hook → auto-watch-on-push.sh
    ├─ cd cwd → gh repo view 拿 owner/repo
    ├─ pr-create → grep stdout 里的 PR URL
    │   push     → gh pr list --head <branch>
-   ├─ register 存在？是 → bash watch-pr-register.sh repo pr trigger
+   ├─ register 存在？是 → bash pr-watch-register.sh repo pr trigger
    │                       ↓ 写 active/<slug>-<pr>.meta + bash ensure-daemon
    │                       ↓ ensure-daemon 检查 /tmp/pr-automation-daemon.lock
    │                         pid 活 → exit 0
-   │                         pid 死 → nohup bash watch-pr-daemon.sh & disown
-   │   否 → fallback: nohup bash watch-pr-loop.sh repo pr （旧 v5 路径）
+   │                         pid 死 → nohup bash pr-watch-daemon.sh & disown
+   │   否 → fallback: nohup bash pr-watch-loop.sh repo pr （旧 v5 路径）
    └─ exit 0
 ```
 
@@ -224,7 +215,7 @@ while true:
   tick++
   ── 信号源 ──
   pairs = consume_dirty_markers()      # webhook 推过来的 PR (优先)
-        ∪ discover_prs()                # registered ∪ gh pr list 4 repo
+        ∪ discover_prs()                # registered ∪ gh pr list for configured repos
   ── 处理每个 (repo, pr) ──
   for pair in pairs:
     process_pr(repo, pr):
@@ -276,7 +267,7 @@ pr-webhook-server.py (本地 9123)
 ```
 SessionStart hook → session-start-backfill-watch.sh
    ├─ for each active repo: gh pr list --author @me --state open
-   └─ 每个 PR → bash watch-pr-register.sh repo pr "session-start backfill"
+   └─ 每个 PR → bash pr-watch-register.sh repo pr "session-start backfill"
        ↓
    emit backfill_watch_register event
 ```
@@ -336,7 +327,7 @@ daemon process_pr → maybe_trigger
 | `POST_MERGE_MAX_MIN` | 20 | merge 后等 main CI 上限（分钟）|
 | `MAX_CONSECUTIVE_ERRORS` | 10 | 连续 fetch 失败上限 → 退出 |
 | `DAEMON_MAX_TICKS` | 0 (unbounded) | 测试用，到点 daemon 退出 |
-| `PR_AUTOMATION_REPOS` | 4 active repos | daemon discover 范围 |
+| `PR_AUTOMATION_REPOS` | configured active repos | daemon discover 范围 |
 | `PR_AUTOMATION_GH_USER` | `github-user` | gh pr list --author |
 | `PR_WATCH_DAEMON_LOCK` | `/tmp/pr-automation-daemon.lock` | daemon 单实例锁 |
 | `PR_WATCH_STATE_DIR` | `${BDC_HOME:-$HOME/.bdc}/watch-pr-state` | meta / fp / post_merge |
@@ -364,17 +355,17 @@ daemon process_pr → maybe_trigger
 
 | 文件 | 数量 | 覆盖维度 |
 |------|------|----------|
-| `test-watch-loop.sh` | 14 | legacy v5 watch loop 行为 |
-| `test-watch-daemon.sh` | 11 | v7 discovery / 多 PR 单 daemon / fingerprint 稳定 / merged finalize / ensure-daemon 幂等 / **dirty marker 立即 refresh** |
-| `test-auto-watch-on-push.sh` | 10 | hook → register 路径 + register 缺失 fallback |
-| `test-events-flush.sh` | 10 | v6 dashboard 渲染 + cursor + 并发 + lock 隔离 |
-| `test-cross-session.sh` | 3 | daemon 跨 subshell 存活 + jsonl 跨 shell 读 |
-| `test-fast-merge-race.sh` | 5 | PR #395 7s merge 复现 |
-| `test-concurrent-push.sh` | 3 | 3 hook → 1 meta + 1 daemon |
-| `test-webhook-server.py` | 17 | HMAC verify / dedup / event 白名单 / issue_comment PR 过滤 / ping / 错路径 |
-| **合计** | **73** | 全绿 |
-| `e2e-full-flow.sh` | 28 (24 PASS + 4 pre-existing branch-protection fail) | v5 端到端 |
-| `e2b/release.yaml` | sandbox 矩阵 | linux_smoke + concurrency |
+| `daemon-mock.sh` | fixture | daemon state transitions |
+| `daemon-supervision.sh` | fixture | ensure-daemon idempotence and respawn guard |
+| `auto-register.sh` | fixture | register meta file |
+| `auto-detect.sh` | fixture | push command detection |
+| `events-flush.sh` | fixture | dashboard flush contract |
+| `backfill.sh` | fixture | session-start backfill |
+| `post-merge.sh` | fixture | post-merge status state |
+| `auto-remediation.sh` | fixture | remediation marker contract |
+| `ignore-lifecycle.sh` | fixture | stop/unignore lifecycle |
+| `webhook-server.py` | fixture | webhook extraction and dirty marker |
+| `webhook-setup.sh` | fixture | setup dry-run contract |
 
 ---
 
@@ -417,8 +408,8 @@ daemon process_pr → maybe_trigger
 | 日期 | 版本 | 决策 | 触发 |
 |------|------|------|------|
 | 2026-04-25 早 | v4 | hint emit + AI 自启 | 起点 |
-| 2026-04-25 晚 | v5 | hook nohup 自启 + jsonl 持久化 | PR #395 7s merge race |
-| 2026-04-26 | v5.1 | session-start-backfill | ExampleSearch #421/#419 漏网 |
+| 2026-04-25 晚 | v5 | hook nohup 自启 + jsonl 持久化 | fast-merge race |
+| 2026-04-26 | v5.1 | session-start-backfill | out-of-band PR miss |
 | 2026-04-26 | v5.2 | auto-resolve / ci-fix trigger | review bot thread 太烦 |
 | 2026-04-26 晚 | v6 | flush 改 dashboard + diff | v5 输出冗余 |
 | **2026-04-27** | **v7** | **N nohup → 1 daemon** | 进程管理碎、未来扩展 |
@@ -450,7 +441,7 @@ python3 tests/test-webhook-server.py
 
 ```bash
 # 手动启 daemon（一般不用，hook 自动启）
-bash ${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-ensure-daemon.sh
+bash ${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-ensure-daemon.sh
 
 # 看 daemon 是否在跑
 cat /tmp/pr-automation-daemon.lock && ps -p $(cat /tmp/pr-automation-daemon.lock)
@@ -459,7 +450,7 @@ cat /tmp/pr-automation-daemon.lock && ps -p $(cat /tmp/pr-automation-daemon.lock
 pid=$(cat /tmp/pr-automation-daemon.lock); [ -n "$pid" ] && kill "$pid"
 
 # 还原老笔记本备份后：清掉旧版 daemon-lock（v6/v7 早期路径），避免双 daemon
-rm -f /tmp/watch-pr-daemon.lock      # legacy v7 path, removed in S4
+rm -f /tmp/pr-watch-daemon.lock      # legacy v7 path, removed in S4
 
 # 装 launchd（可选，让 daemon 笔记本重启 / 醒来自动续命）
 bash ${BDC_HOME:-$HOME/.bdc}/scripts/install-launchd.sh --dry-run     # 看会做什么
@@ -485,7 +476,7 @@ PR_WEBHOOK_SECRET="$PR_WEBHOOK_SECRET" \
 # 4. 反代你的 server。Tailscale Funnel 例：
 #    tailscale serve --bg --https=443 --set-path=/github/webhook http://localhost:9123/github/webhook
 
-# 5. 配 4 个 repo 的 webhook
+# 5. 配 configured repos 的 webhook
 PR_WEBHOOK_URL="https://your.public.url/github/webhook" \
 PR_WEBHOOK_SECRET="$PR_WEBHOOK_SECRET" \
   bash <builders-dont-cry-repo>/core/scripts/setup-webhooks.sh --dry-run

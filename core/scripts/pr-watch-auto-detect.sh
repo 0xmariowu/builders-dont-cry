@@ -110,8 +110,8 @@ subprocess.run(
 env = os.environ.copy()
 env.setdefault("BDC_HOME", str(root / ".bdc"))
 env.setdefault("PR_WATCH_STATE_DIR", str(root / ".bdc" / "watch-pr-state"))
-env.setdefault("PR_WATCH_DAEMON_LOCK", str(root / ".bdc" / "watch-pr-daemon.lock"))
-env.setdefault("PR_WATCH_DAEMON_LOG", str(root / ".bdc" / "watch-pr-daemon.log"))
+env.setdefault("PR_WATCH_DAEMON_LOCK", str(root / ".bdc" / "pr-watch-daemon.lock"))
+env.setdefault("PR_WATCH_DAEMON_LOG", str(root / ".bdc" / "pr-watch-daemon.log"))
 subprocess.run(
     [str(repo_root / "core/scripts/pr-watch-ensure-daemon.sh")],
     stdout=subprocess.DEVNULL,

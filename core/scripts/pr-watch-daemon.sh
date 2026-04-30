@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# watch-pr-daemon.sh — single-process polling daemon (v7).
+# pr-watch-daemon.sh — single-process polling daemon (v7).
 #
-# Replaces the per-PR `watch-pr-loop.sh` fan-out:
+# Replaces the per-PR `pr-watch-loop.sh` fan-out:
 #   v6: N PRs ⇒ N nohup processes ⇒ N×lockfiles ⇒ ~240 req/h × N
 #   v7: 1 daemon, 1 daemon-lockfile, all PRs in one GraphQL+REST sweep
 #
@@ -96,7 +96,7 @@ file_mtime_epoch() {
 if [ -f "$DAEMON_LOCK" ]; then
   prev_pid=$(cat "$DAEMON_LOCK" 2>/dev/null || echo "")
   if [ -n "$prev_pid" ] && kill -0 "$prev_pid" 2>/dev/null; then
-    echo "watch-pr-daemon: another instance already running (pid=$prev_pid)" >&2
+    echo "pr-watch-daemon: another instance already running (pid=$prev_pid)" >&2
     exit 0
   fi
   rm -f "$DAEMON_LOCK"
@@ -157,7 +157,7 @@ fetch_unresolved_threads() {
 }
 
 emit_status_lines() {
-  # Same renderer as watch-pr-loop.sh — kept compatible so flush-hook
+  # Same renderer as pr-watch-loop.sh — kept compatible so flush-hook
   # infer_stage() pattern matches still work.
   local pr_json="$1" unresolved="$2"
 
@@ -434,7 +434,7 @@ finalize_ignored_pr() {
 
 # --- main loop ---
 
-echo "🟢 watch-pr-daemon started pid=$$ interval=${INTERVAL}s state=$STATE_DIR" >&2
+echo "🟢 pr-watch-daemon started pid=$$ interval=${INTERVAL}s state=$STATE_DIR" >&2
 consecutive_errors=0
 error_backoff_until=0
 tick=0

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # auto-watch-on-push.sh — PostToolUse hook for Bash (v5)
 #
-# v5 change: hook self-starts watch-pr-loop via nohup. No longer emits hint
+# v5 change: hook self-starts pr-watch-loop via nohup. No longer emits hint
 # text for the AI to read — that v4 link was fragile (PR could merge before
 # AI saw the hint, session could end before watch completed).
 #
@@ -96,9 +96,9 @@ fi
 
 # v7: register PR with the single-process daemon. The daemon picks it
 # up on its next tick and writes the per-PR lockfile itself (its own pid).
-# Falls back to legacy v5 per-PR `watch-pr-loop.sh` if register script
+# Falls back to legacy v5 per-PR `pr-watch-loop.sh` if register script
 # missing — keeps old behavior available during rollback.
-register="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-register.sh}"
+register="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-register.sh}"
 if [ -x "$register" ]; then
   bash "$register" "$repo" "$pr_number" "$trigger" >/dev/null 2>&1 || true
   exit 0
@@ -113,7 +113,7 @@ if [ -f "$lockfile" ]; then
   fi
   rm -f "$lockfile"
 fi
-watch_script="${PR_WATCH_LOOP_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-loop.sh}"
+watch_script="${PR_WATCH_LOOP_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-loop.sh}"
 nohup bash "$watch_script" "$repo" "$pr_number" >/dev/null 2>&1 &
 watch_pid=$!
 disown 2>/dev/null || true

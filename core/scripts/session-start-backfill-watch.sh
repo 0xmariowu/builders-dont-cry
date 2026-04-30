@@ -4,21 +4,21 @@
 # auto-watch-on-push.sh only fires for `git push` / `gh pr create` invoked
 # through Claude Code's Bash tool. Pushes from a separate terminal, codex,
 # or any out-of-band tool slip past it — the PR exists on GitHub but
-# never gets a watcher. Discovered 2026-04-26 with ExampleSearch#421 / #419.
+# never gets a watcher. Discovered 2026-04-26 with two out-of-band PRs.
 #
 # This hook runs once per session: scans the active repos for the user's
-# OPEN PRs, and spawns watch-pr-loop.sh for any PR that has no live
+# OPEN PRs, and spawns pr-watch-loop.sh for any PR that has no live
 # watcher (no lockfile, or lockfile points to a dead PID).
 #
 # Cheap path: 1 `gh pr list` call per repo (~4 calls, < 1s total). Skips
-# silently if gh is unauthenticated or watch-pr-loop.sh is missing.
+# silently if gh is unauthenticated or pr-watch-loop.sh is missing.
 
 set -uo pipefail
 unset GITHUB_TOKEN || true
 
 REPOS="${PR_AUTOMATION_REPOS:-}"
 GH_USER="${PR_AUTOMATION_GH_USER:-github-user}"
-REGISTER_SCRIPT="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-register.sh}"
+REGISTER_SCRIPT="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-register.sh}"
 PR_EVENTS_FILE="${PR_EVENTS_FILE:-${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl}"
 
 is_ignored() {

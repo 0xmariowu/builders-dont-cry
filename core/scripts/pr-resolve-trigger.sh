@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pr-resolve-trigger.sh — PR 自动 resolve agent 触发器
 #
-# watch-pr-loop.sh 检测到 "CI 全绿 + 有 unresolved bot review threads + 不是
+# pr-watch-loop.sh 检测到 "CI 全绿 + 有 unresolved bot review threads + 不是
 # CHANGES_REQUESTED" 时调用本脚本。本脚本拉 PR 元数据 + threads 全文 + diff,
 # 编 prompt, 在 /tmp worktree 里启 codex exec 让它处理 (改代码 + push, 或
 # reply + resolve). 全程异步, watch loop 不阻塞.

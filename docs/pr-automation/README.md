@@ -1,24 +1,24 @@
 # pr-automation
 
-> PR 状态自动监控系统。AI 不参与启动链路 — hook 自启 daemon，状态变化通过 `pr-events.jsonl` 跨 session 推回 AI。完整文档见 `docs/OVERVIEW.md`。
+> PR 状态自动监控系统。AI 不参与启动链路 — hook 自启 daemon，状态变化通过 `pr-events.jsonl` 跨 session 推回 AI。完整文档见 `docs/pr-automation/docs-OVERVIEW.md`。
 
 ## v7 主架构（当前）
 
 ```
 git push / gh pr create
        ↓ PostToolUse hook (auto-watch-on-push.sh)
-watch-pr-register.sh           writes state-dir/active/<slug>-<pr>.meta
+pr-watch-register.sh           writes state-dir/active/<slug>-<pr>.meta
        ↓
-watch-pr-ensure-daemon.sh      single instance via /tmp/pr-automation-daemon.lock
+pr-watch-ensure-daemon.sh      single instance via /tmp/pr-automation-daemon.lock
        ↓
-watch-pr-daemon.sh             one process polls every PR every 30s
+pr-watch-daemon.sh             one process polls every PR every 30s
        ↓ append
 ${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl
        ↓ UserPromptSubmit hook (pr-events-flush.sh)
 AI sees `📊 PR watch · N active` dashboard with [action_tag] per row
 ```
 
-- Legacy `watch-pr-loop.sh` (per-PR fan-out) is kept as a fallback when `watch-pr-register.sh` is missing.
+- Legacy `pr-watch-loop.sh` (per-PR fan-out) is kept as a fallback when `pr-watch-register.sh` is missing.
 - `pr-webhook-server.py` is an **optional accelerator** — collapses 30s polling latency to seconds when fed dirty markers, but the daemon stays the source of truth (GitHub does not auto-retry failed deliveries).
 
 ## 架构（v5，历史）
@@ -32,7 +32,7 @@ AI sees `📊 PR watch · N active` dashboard with [action_tag] per row
 │       │ check lockfile                                           │
 │       │ nohup + disown                                           │
 │       ▼                                                          │
-│  watch-pr-loop.sh (background)         /tmp/watch-pr-X-N.lock    │
+│  pr-watch-loop.sh (background)         /tmp/watch-pr-X-N.lock    │
 │       │ poll gh pr view every 30s                                │
 │       │ detect baseline / state_change / merged / post-merge CI  │
 │       ▼                                                          │
@@ -55,13 +55,13 @@ AI sees `📊 PR watch · N active` dashboard with [action_tag] per row
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Why v5**: v4 emitted hint text expecting AI to manually start watch via `Bash run_in_background:true`. PR #395 (2026-04-25) proved this fragile — PR merged in 7 seconds, session ended in 4:58, watch never ran. v5 removes AI from the startup chain entirely.
+**Why v5**: v4 emitted hint text expecting AI to manually start watch via `Bash run_in_background:true`. A fast-merge incident (2026-04-25) proved this fragile — the PR merged in seconds, the session ended soon after, and watch never ran. v5 removes AI from the startup chain entirely.
 
 ## 文件清单
 
 ```
 scripts/
-├── watch-pr-loop.sh           # 后台 polling: gh pr view + GraphQL reviewThreads
+├── pr-watch-loop.sh           # 后台 polling: gh pr view + GraphQL reviewThreads
 │                              # 状态变化 echo stdout + append events.jsonl
 ├── auto-watch-on-push.sh      # PostToolUse hook (Bash tool):
 │                              # 检测 git push / gh pr create → nohup 启 watch
@@ -72,16 +72,20 @@ scripts/
 ├── session-start-watching.sh  # SessionStart hook (legacy v4 path):
 │                              # 读 HANDOFF.md `Watching:` 行 → emit hint
 │                              # （SessionStart 没有 push 事件可 hook，保留依赖 AI）
-└── setup-branch-protection.sh # 历史脚本，已 deprecated 安全阻断；当前以 e2e 二件套验证 GitHub 现状
+└── setup-branch-protection.sh # 历史脚本，已 deprecated 安全阻断；当前以 public fixtures 验证 GitHub 现状
 
-tests/
-├── test-watch-loop.sh         # 7 unit tests (5 + 2 events.jsonl)
-├── test-auto-watch-on-push.sh # 4 cases × 多断言 = 10 assertions
-├── test-events-flush.sh       # 5 cases × 多断言 = 9 assertions
-├── e2e-full-flow.sh           # v5 端到端 (hook 自启 → 写 events → flush 输出)
-└── e2b/
-    ├── release.yaml           # 2 phase: linux_smoke + single_box_concurrency
-    └── mock-gh.sh             # 沙盒里替代 gh，按入参返回 fixed JSON
+tests/fixtures/watch-pr/
+├── daemon-mock.sh
+├── daemon-supervision.sh
+├── auto-register.sh
+├── auto-detect.sh
+├── events-flush.sh
+├── backfill.sh
+├── post-merge.sh
+├── auto-remediation.sh
+├── ignore-lifecycle.sh
+├── webhook-server.py
+└── webhook-setup.sh
 ```
 
 ## 持久化文件
@@ -108,10 +112,9 @@ tests/
 ## 跑测试
 
 ```bash
-bash tests/test-watch-loop.sh         # 7 unit tests
-bash tests/test-auto-watch-on-push.sh # F001 hook tests
-bash tests/test-events-flush.sh       # F003 flush tests
-bash tests/e2e-full-flow.sh           # v5 end-to-end
+bash tests/smoke.sh
+bash tests/fixtures/watch-pr/daemon-supervision.sh
+python3 tests/fixtures/watch-pr/webhook-server.py
 ```
 
 ## v4 → v5 主要变化

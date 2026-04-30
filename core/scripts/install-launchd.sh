@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install-launchd.sh — install the watch-pr-daemon launchd agent.
+# install-launchd.sh — install the pr-watch-daemon launchd agent.
 #
 # DEFAULT: --dry-run (prints what it would do, does not write or load)
 # Use --apply to actually copy the plist and `launchctl load` it.
@@ -10,9 +10,9 @@
 
 set -euo pipefail
 
-PLIST_SRC="$(cd "$(dirname "$0")/.." && pwd)/launchd/com.builder.watch-pr-daemon.plist"
-PLIST_DST="$HOME/Library/LaunchAgents/com.builder.watch-pr-daemon.plist"
-LABEL="com.builder.watch-pr-daemon"
+PLIST_SRC="$(cd "$(dirname "$0")/.." && pwd)/launchd/com.builder.pr-watch-daemon.plist"
+PLIST_DST="$HOME/Library/LaunchAgents/com.builder.pr-watch-daemon.plist"
+LABEL="com.builder.pr-watch-daemon"
 
 MODE="${1:---dry-run}"
 

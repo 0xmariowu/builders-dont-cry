@@ -131,7 +131,7 @@ After Phase 2 loads the chosen handoff, print exactly 4 lines to chat so builder
 **Field sources**:
 - `📁` — the path of the loaded HANDOFF file. For Schema A include the branch name in parentheses: `~/Projects/foo/HANDOFF.md (branch: feature/x)`.
 - `🎯` — the brief's `why_stopped` value, with the `inferred:` prefix stripped if present so the line reads naturally. If the field was empty in the brief, print `(not recorded)`.
-- `⚠️` — current state since the brief was written: count of new commits on the branch (`git log <last-handoff-hash>..HEAD --oneline | wc -l`), open PR count for the project, and any PR with new comments since brief's date. Format: `3 new commits, PR #213 has 2 new comments`. If nothing changed, print `no change since last session`.
+- `⚠️` — current state since the brief was written: count of new commits on the branch (`git log <last-handoff-hash>..HEAD --oneline | wc -l`), open PR count for the project, and any PR with new comments since brief's date. Format: `3 new commits, PR <id> has 2 new comments`. If nothing changed, print `no change since last session`.
 - `✅` — the brief's `next_step` value, verbatim.
 
 **Why these 4 lines**: they collapse the brief's most load-bearing fields into one screen so builder can decide in 5 seconds whether to continue this thread or switch with `/pickup`. The full brief is already in context; the 4-liner is for the human reader, not the AI.

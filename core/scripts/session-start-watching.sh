@@ -36,7 +36,7 @@ matches=$(grep -E '^[[:space:]]*Watching:' "$handoff" 2>/dev/null \
 
 [ -z "$matches" ] && exit 0
 
-register_script="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/watch-pr-register.sh}"
+register_script="${PR_WATCH_REGISTER_SCRIPT:-${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-register.sh}"
 registered=0
 
 while IFS= read -r token; do

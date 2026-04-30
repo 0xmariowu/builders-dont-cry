@@ -46,4 +46,4 @@ printf '%s\n' "$out" | grep -q "\\[done\\].*post_merge_pass"
 test -s "$tmp/.bdc/watch-pr-state/post_merge/example-repo-42.json"
 "$ROOT/bin/bdc" watch-pr status --root "$tmp" | grep -q "active=0"
 
-printf 'watch-pr-daemon-mock: ok\n'
+printf 'pr-watch-daemon-mock: ok\n'
