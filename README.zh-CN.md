@@ -68,7 +68,7 @@ BDC 解决的是 “AI 会写代码” 之后的问题。
 ## 安装
 
 ```bash
-git clone https://github.com/<owner>/builders-dont-cry ~/.bdc
+git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```

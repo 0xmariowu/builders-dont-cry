@@ -3,7 +3,7 @@
 Default install:
 
 ```bash
-git clone https://github.com/<org>/builders-dont-cry ~/.bdc
+git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```

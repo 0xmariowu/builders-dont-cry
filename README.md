@@ -48,7 +48,7 @@ BDC fixes the part after "AI can code."
 ## Install
 
 ```bash
-git clone https://github.com/<owner>/builders-dont-cry ~/.bdc
+git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
