@@ -8,6 +8,8 @@ Builders Don't Cry (BDC) is a proof-driven agent harness for indie AI builders w
 
 You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced, resumable, and ready to ship.
 
+**中文快速入口:** [痛点](#why-this-exists) · [流程图](#workflow-map) · [安装](#install) · [每步用哪些 Skills](#workflow-skills) · [核心命令](#commands) · [目录结构](#project-structure) · [Claude/Codex/Cursor](#host-support) · [安全发布](#public-safety-promise)
+
 ## Why This Exists
 
 - AI writes fast, but it drifts from the goal.
@@ -20,6 +22,77 @@ You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced,
 - When it is time to ship, you are not sure whether you can trust the result.
 
 BDC fixes the part after "AI can code."
+
+## Workflow Map
+
+```text
+       SHAPE          PLAN          BUILD         PROVE         WATCH         SHIP        RESUME
+     ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐    ┌──────┐
+     │ Idea │ ───▶ │ Plan │ ───▶ │ Exec │ ───▶ │Verify│ ───▶ │  PR  │ ───▶ │ Ship │ ─▶│Pickup│
+     │      │      │      │      │Loop  │      │Gate  │      │Watch │      │Gate  │    │      │
+     └──────┘      └──────┘      └──────┘      └──────┘      └──────┘      └──────┘    └──────┘
+      idea          plan          execute       verify        watch-pr       ship       handoff
+                                 autoloop                                              pickup
+```
+
+| Stage | Builder does | Agent does | BDC enforces |
+|---|---|---|---|
+| idea | explain the intent | shape it into a clear direction | no premature coding |
+| plan | approve the plan | create atomic steps | plan lint, oracles, stop conditions |
+| execute/autoloop | stay out of the loop | implement, test, fix, continue | step packets, evidence, scope checks |
+| verify | review the evidence | inspect completed work | read-only review, `Verified HEAD` |
+| watch-pr | wait for async state | monitor PR, CI, review, post-merge | event dashboard, action tags |
+| ship | make the final call | summarize readiness | GO/NO-GO, rollback, privacy gates |
+| handoff/pickup | resume later | load selected context | no auto-loading private state |
+
+## Install
+
+```bash
+git clone https://github.com/<owner>/builders-dont-cry ~/.bdc
+~/.bdc/install.sh --target auto --scope project --dry-run
+~/.bdc/install.sh --target auto --scope project
+```
+
+Then run:
+
+```bash
+./.bdc/bin/bdc doctor
+```
+
+Default install is project-scoped. It creates `.bdc/` runtime folders and host projection blocks, but it does not create a global `bdc` command unless you ask for it.
+
+## Workflow Skills
+
+The lifecycle above is the entry path. Under the hood, each stage activates plain Markdown skills plus executable CLI gates.
+
+| Stage | Main command | Skills | Runtime gates |
+|---|---|---|---|
+| Shape | `idea` | [idea](core/skills/idea/SKILL.md), [using-bdc](core/skills/using-bdc/SKILL.md) | `bdc route intent`, `bdc route skill-hint` |
+| Plan | `plan` | [plan](core/skills/plan/SKILL.md) | `bdc plan lint`, `bdc plan review`, `bdc plan resolve`, `bdc plan first-principles`, `bdc plan source-check`, `bdc plan interface-check` |
+| Build | `execute` | [execute](core/skills/execute/SKILL.md) | `bdc execute`, `bdc step-packet write`, `bdc project-gate`, `bdc scope-check`, `bdc completion-claim` |
+| Build loop | `autoloop` | [autoloop](core/skills/autoloop/SKILL.md) | `bdc autoloop --plan <plan>` |
+| Prove | `verify` | [verify](core/skills/verify/SKILL.md) | `bdc verify --deep`, `bdc verify-personas`, `bdc verify-tags` |
+| Watch | `watch-pr` | [watch-pr](core/skills/watch-pr/SKILL.md) | `bdc watch-pr daemon`, `bdc pr-events-flush`, `bdc pr-watch-service`, `bdc pr-watch-backfill` |
+| Ship | `ship` | [ship](core/skills/ship/SKILL.md) | `bdc ship`, `bdc approval-marker`, `bdc release-check`, `bdc build-dist` |
+| Resume | `handoff/pickup` | [handoff](core/skills/handoff/SKILL.md), [pickup](core/skills/pickup/SKILL.md) | `bdc handoff write`, `bdc pickup --list --human`, `bdc startup-resume`, `bdc handoff-diff` |
+| Health | `health` | [health](core/skills/health/SKILL.md) | `bdc doctor`, `bdc hook-health`, `bdc projection-check` |
+
+## Commands
+
+| What you are doing | Command | Principle |
+|---|---|---|
+| Decide whether BDC should run | `bdc route intent "<prompt>"` | Route by intent, not keywords |
+| Check harness health | `bdc doctor` | No-spend local checks first |
+| Validate a plan | `bdc plan lint <plan>` | Every step needs proof |
+| Execute one approved step | `bdc execute --plan <plan> --step <F001.S1>` | One step, one evidence packet |
+| Run bounded autonomy | `bdc autoloop --plan <plan>` | Autonomy with failure budget |
+| Review completed work | `bdc verify --deep` | Independent read-only review |
+| Decide release readiness | `bdc ship --root <path>` | GO/NO-GO, not vibes |
+| Save session state | `bdc handoff write --topic <topic>` | Tomorrow should not start from zero |
+| Resume selected context | `bdc pickup --list --human` | Explicit selection only |
+| Watch async PR state | `bdc watch-pr status` | CI and review should not be unattended |
+| Build host packages | `bdc build-dist` | One core, multiple hosts |
+| Scan before public release | `bdc release-check` | Privacy is a release gate |
 
 ## What BDC Gives You
 
@@ -41,66 +114,96 @@ BDC fixes the part after "AI can code."
 6. **A real product workflow**  
    PR watch, post-merge checks, auto-remediation gates, and ship checks cover the path from local work to release decisions.
 
-## Lifecycle
+## Skill Anatomy
+
+Every BDC skill is a workflow contract, not a pile of tips.
 
 ```text
-idea -> plan -> execute -> verify -> watch-pr -> ship -> handoff/pickup
+SKILL.md
+├── frontmatter       name + trigger description
+├── Contract          what the agent is allowed to do
+├── Required gates    executable checks before progress
+├── Evidence          what must be recorded
+├── Stop conditions   when the agent must stop instead of guessing
+└── Runtime commands  CLI gates that prove behavior
 ```
 
-| Stage | Builder does | Agent does | BDC enforces |
-|---|---|---|---|
-| idea | explain the intent | shape it into a clear direction | no premature coding |
-| plan | approve the plan | create atomic steps | plan lint, oracles, stop conditions |
-| execute | stay out of the loop | implement and test | step packets, evidence, scope checks |
-| verify | review the evidence | inspect the completed work | read-only review, `Verified HEAD` |
-| watch-pr | wait for async state | monitor PR/CI/review | event dashboard, action tags |
-| ship | make the final call | summarize readiness | GO/NO-GO, rollback, privacy gates |
-| handoff/pickup | resume later | load selected context | no auto-loading private state |
+The important design choice: skills tell agents when to stop. BDC is built for the failure mode where AI sounds confident while skipping the work that would prove it is right.
 
-## Install
+## Host Support
 
-```bash
-git clone https://github.com/<org>/builders-dont-cry ~/.bdc
-~/.bdc/install.sh --target auto --scope project --dry-run
-~/.bdc/install.sh --target auto --scope project
-```
+BDC has one core contract and host-specific projections.
 
-Then run:
+| Host | Support | What gets installed or generated |
+|---|---|---|
+| Claude Code | full adapter target | `.claude-plugin`, commands, skills, hooks, `CLAUDE.md` |
+| Codex | full adapter target | `.codex-plugin`, projected skills, `AGENTS.md`, CLI gates |
+| Cursor | rules-first target | `.cursor/rules/bdc.mdc` plus shared CLI gates |
 
-```bash
-./.bdc/bin/bdc doctor
+See [Compatibility](docs/compatibility.md) for the detailed support matrix.
+
+## Project Structure
+
+```text
+builders-dont-cry/
+├── README.md
+├── install.sh / update.sh / uninstall.sh
+├── bin/
+│   └── bdc                         # shared CLI entrypoint
+├── core/
+│   ├── kernel.md                    # cross-host behavior contract
+│   ├── skills/                      # BDC lifecycle skills
+│   │   ├── idea/
+│   │   ├── plan/
+│   │   ├── execute/
+│   │   ├── autoloop/
+│   │   ├── verify/
+│   │   ├── watch-pr/
+│   │   ├── ship/
+│   │   ├── handoff/
+│   │   ├── pickup/
+│   │   ├── health/
+│   │   └── using-bdc/
+│   ├── agents/                      # read-only verification personas
+│   ├── standards/                   # plan, evidence, routing, safety rules
+│   ├── schemas/                     # JSON contracts for runtime artifacts
+│   ├── scripts/                     # executable gates and harness runtime
+│   └── templates/
+├── adapters/
+│   ├── claude-code/
+│   ├── codex/
+│   └── cursor/
+├── runtime/                         # doctor, dispatch, projection, release checks
+├── tests/                           # deterministic local and release gates
+│   └── e2b/                         # maintainer-only remote validation
+├── docs/
+│   ├── brand-story.md
+│   ├── builder-workflow.md
+│   ├── capability-matrix.md
+│   ├── compatibility.md
+│   └── privacy-release-gate.md
+└── .github/workflows/smoke.yml
 ```
 
 ## Current Status
 
-BDC is locally parity-complete for the retained public harness capability set.
+BDC is parity-complete for the retained public harness capability set.
 
 The current repo includes plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
 
-Release requires the strict parity gate, privacy scans, release artifact scan, e2b maintainer validation, reviewer approval, and explicit owner approval to publish.
-
-Support target:
-
-- Claude Code: full adapter target through commands, skills, projection, and CLI gates
-- Codex: full adapter target through plugin manifest, skills, projection, and CLI gates
-- Cursor: rules-first mode with CLI gates
-
-## Core Commands
+Release gates:
 
 ```bash
-bdc doctor
-bdc health
-bdc plan lint <plan>
-bdc autoloop --plan <plan>
-bdc execute --plan <plan> --step <F001.S1>
-bdc verify --deep
-bdc ship --root <path>
-bdc handoff write --topic <topic>
-bdc pickup --list --human
-bdc watch-pr status
-bdc watch-pr daemon --once
-bdc build-dist
-bdc release-check
+bash tests/smoke.sh
+bash tests/parity-matrix.sh --no-missing --no-partial
+bash tests/release-artifact-scan.sh
+bash tests/e2b/run-all.sh --offline
+```
+
+Maintainers can run real e2b validation with `E2B_API_KEY` set:
+
+```bash
+bash tests/e2b/run-all.sh
 ```
 
 ## Public Safety Promise

@@ -3,6 +3,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-BDC Test}"
+export GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-bdc@example.com}"
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-$GIT_AUTHOR_NAME}"
+export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
+
 "$ROOT/bin/bdc" doctor
 "$ROOT/bin/bdc" projection-check
 "$ROOT/bin/bdc" plan lint "$ROOT/tests/fixtures/plans/valid-plan.md"
