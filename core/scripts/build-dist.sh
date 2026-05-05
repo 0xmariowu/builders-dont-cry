@@ -281,10 +281,10 @@ cat > "$out/codex/.codex-plugin/plugin.json" <<'JSON'
   "description": "Proof-driven agent harness for indie AI builders.",
   "author": {
     "name": "Builders Don't Cry",
-    "url": "https://github.com/builders-dont-cry/builders-dont-cry"
+    "url": "https://github.com/0xmariowu/builders-dont-cry"
   },
-  "homepage": "https://github.com/builders-dont-cry/builders-dont-cry",
-  "repository": "https://github.com/builders-dont-cry/builders-dont-cry",
+  "homepage": "https://github.com/0xmariowu/builders-dont-cry",
+  "repository": "https://github.com/0xmariowu/builders-dont-cry",
   "license": "MIT",
   "keywords": ["ai-builder", "agent", "BDC", "verification"],
   "skills": "./skills/",
