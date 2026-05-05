@@ -60,7 +60,7 @@ if not root.exists():
 
 slug = re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-") or "handoff"
 project_name = project or root.name
-handoff_dir = root / ".bdc" / "handoffs"
+handoff_dir = Path(os.environ.get("BDC_HOME", str(Path.home() / ".bdc"))).expanduser() / "handoff"
 handoff_dir.mkdir(parents=True, exist_ok=True)
 path = handoff_dir / f"{slug}.md"
 
@@ -81,7 +81,7 @@ def run_git(args):
     return result.stdout.strip()
 
 git_root = run_git(["rev-parse", "--show-toplevel"])
-anchor_file = Path(git_root) / ".git" / "bdc-last-handoff-hash" if git_root else None
+anchor_file = Path(git_root) / ".git" / "last-handoff-hash" if git_root else None
 anchor = ""
 if anchor_file and anchor_file.exists():
     candidate = anchor_file.read_text(encoding="utf-8").strip()
@@ -118,12 +118,23 @@ def bullet(items):
         return "- []"
     return "\n".join(f"- {item}" for item in items)
 
+def yaml_list(items):
+    if not items:
+        return " []"
+    return "\n" + "\n".join(f"  - {item}" for item in items)
+
+def yaml_scalar(value):
+    return (value or "").replace('"', '\\"')
+
+next_step = next_action or "review this handoff and choose the next action"
+
 body = f"""---
 schema_version: 1
 kind: handoff
 status: {status}
 title: {topic}
 project: {project_name}
+last_session: {now[:10]}
 updated_at: {now}
 ---
 
@@ -132,10 +143,13 @@ updated_at: {now}
 ## Last session brief
 
 date: {now}
-project: {project_name}
-status: {status}
+plan_progress: []
+files_touched:{yaml_list(files_touched)}
+commits:{yaml_list(commits)}
+key_decisions: []
+discoveries: []
 why_stopped: "inferred: handoff requested"
-next_step: "{next_action or 'review this handoff and choose the next action'}"
+next_step: "{yaml_scalar(next_step)}"
 open_questions: []
 
 ## Files touched
@@ -160,7 +174,7 @@ open_questions: []
 
 ## Next
 
-{next_action or 'Review this handoff and choose the next action.'}
+{next_step}
 """
 
 tmp = path.with_suffix(".md.tmp")

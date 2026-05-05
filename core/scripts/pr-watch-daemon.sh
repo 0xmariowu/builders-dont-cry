@@ -31,7 +31,7 @@
 #   STUCK_REMINDER_SEC        seconds before stuck ping  (default 1800)
 #   MAX_CONSECUTIVE_ERRORS    fetch failures before backoff (default 10)
 #   PR_WATCH_ERROR_BACKOFF_SEC seconds to pause polling after error threshold (default 60)
-#   PR_WATCH_DAEMON_LOCK      lockfile path             (default /tmp/pr-automation-daemon.lock)
+#   PR_WATCH_DAEMON_LOCK      lockfile path             (default /tmp/bdc-pr-watch-daemon.lock)
 #   PR_WATCH_STATE_DIR        state dir                 (default ${BDC_HOME:-$HOME/.bdc}/watch-pr-state)
 #   PR_EVENTS_FILE            jsonl path                (default ${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl)
 #   PR_WATCH_LOCK_DIR         per-PR lock dir           (default /tmp)
@@ -48,7 +48,7 @@ POST_MERGE_MAX_MIN="${POST_MERGE_MAX_MIN:-20}"
 STUCK_REMINDER_SEC="${STUCK_REMINDER_SEC:-1800}"
 MAX_CONSECUTIVE_ERRORS="${MAX_CONSECUTIVE_ERRORS:-10}"
 ERROR_BACKOFF_SEC="${PR_WATCH_ERROR_BACKOFF_SEC:-60}"
-DAEMON_LOCK="${PR_WATCH_DAEMON_LOCK:-/tmp/pr-automation-daemon.lock}"
+DAEMON_LOCK="${PR_WATCH_DAEMON_LOCK:-/tmp/bdc-pr-watch-daemon.lock}"
 STATE_DIR="${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}"
 PR_EVENTS_FILE="${PR_EVENTS_FILE:-${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl}"
 LOCK_DIR="${PR_WATCH_LOCK_DIR:-/tmp}"

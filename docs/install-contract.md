@@ -3,7 +3,7 @@
 Default install:
 
 ```bash
-git clone --branch v0.1.1 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.2 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -46,10 +46,10 @@ User scope:
 
 Distribution packages:
 
-- Claude Code: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-claude-code.tar.gz>
-- Codex: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-codex.tar.gz>
-- Cursor: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-cursor.tar.gz>
-- Project runtime: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-project.tar.gz>
+- Claude Code: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-claude-code.tar.gz>
+- Codex: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-codex.tar.gz>
+- Cursor: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-cursor.tar.gz>
+- Project runtime: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-project.tar.gz>
 
 To rebuild them locally:
 

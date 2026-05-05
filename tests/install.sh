@@ -11,7 +11,7 @@ trap 'rm -rf "$tmp"' EXIT
 )
 
 test -d "$tmp/.bdc/bin"
-test -d "$tmp/.bdc/hand""offs"
+test -d "$tmp/.bdc/handoff"
 test -d "$tmp/.bdc/evidence"
 test -f "$tmp/.bdc/config.yaml"
 test -L "$tmp/.bdc/bin/bdc"

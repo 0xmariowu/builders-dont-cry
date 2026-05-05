@@ -21,8 +21,6 @@ prompt = sys.argv[1]
 text = prompt.lower()
 
 EXCLUDED_PHRASES = [
-    "cloud sandbox",
-    "local vm",
     "visual automation",
     "domain plugin",
     "knowledge graph",
@@ -41,7 +39,6 @@ EXCLUDED_HASHES = {
     "51de94a381df0c78e916dfefc70154cbd30c80624bf50cad135acad99865b874",
     "e022672869c58eb4b74a5d1bcb06f17c322933469bb0d055cdcdc41a5a46493f",
     "aaef3928cdb8052e107b1f5fb01b60a1e9461a72fbd484f0df71b8553196d0e9",
-    "1a0e2bb496c0f285d9f40beddaca45b99333d0223c5d5f9adfec9d9433e32c64",
     "e3cd3c8cbe5a0cbaf7e15fb52dee15106615b5d5ecf2d2b81de8311a91c37b03",
     "e157958344cd1a6fd26d5c39f4d6a6641b8793b857057a8636c8f77fe5bba991",
     "f003792b8308b5b175a6f9499092a1598d19ee13dcd6ad32727746b8899a5292",

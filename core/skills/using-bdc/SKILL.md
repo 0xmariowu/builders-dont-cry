@@ -38,7 +38,7 @@ Use `${BDC_HOME:-$HOME/.bdc}/standards/route-intent.md` as the source of truth f
 | Continue from prior work | `pickup` or `handoff` |
 | Watch pull request or GitHub events | `watch-pr` |
 | Graph or query local knowledge | Out of BDC core |
-| Check BDC health | `/health` or `bdc doctor` |
+| Check BDC health | `/health` or `${BDC_HOME:-$HOME/.bdc}/bin/bdc doctor` |
 | Need standards map | `${BDC_HOME:-$HOME/.bdc}/standards/dispatch.md` |
 
 ## Active plan check
@@ -56,7 +56,7 @@ If exactly one active plan is selected, route to `/execute`. If multiple filesys
 Before or after BDC self-modification, run:
 
 ```bash
-bdc doctor
+${BDC_HOME:-$HOME/.bdc}/bin/bdc doctor
 ```
 
 Use `framework-health.sh` as a narrower framework-rule self-check when the task is about plans, hooks, or rule lint specifically. Use `/health` for overall BDC health.

@@ -15,14 +15,14 @@ sed "s#> Target root: .#> Target root: $tmp#" "$ROOT/tests/fixtures/plans/valid-
 perl -0pi -e 's#test -f examples/fixture.txt#test -f README.md#' "$plan"
 "$ROOT/bin/bdc" plan review --plan "$plan" --verdict APPROVE >/dev/null
 
-"$ROOT/bin/bdc" execute --plan "$plan" --step F001.S1 >/tmp/bdc-execute.out
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" execute --plan "$plan" --step F001.S1 >/tmp/bdc-execute.out
 grep -q "verify command exited 0" /tmp/bdc-execute.out
 test -f "$tmp/.bdc/evidence/evidence.jsonl"
 grep -q '"step_id": "F001.S1"' "$tmp/.bdc/evidence/evidence.jsonl"
 
 perl -0pi -e 's#test -f README.md#test -f missing.txt#' "$plan"
 "$ROOT/bin/bdc" plan review --plan "$plan" --verdict APPROVE >/dev/null
-if "$ROOT/bin/bdc" execute --plan "$plan" --step F001.S1 >/tmp/bdc-execute-fail.out 2>/tmp/bdc-execute-fail.err; then
+if BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" execute --plan "$plan" --step F001.S1 >/tmp/bdc-execute-fail.out 2>/tmp/bdc-execute-fail.err; then
   echo "execute-test: expected verify failure" >&2
   exit 1
 fi

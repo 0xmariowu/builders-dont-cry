@@ -1,6 +1,6 @@
-# pr-automation
+# pr-watch automation
 
-> PR 状态自动监控系统。AI 不参与启动链路 — hook 自启 daemon，状态变化通过 `pr-events.jsonl` 跨 session 推回 AI。完整文档见 `docs/pr-automation/docs-OVERVIEW.md`。
+> PR watch automation system。AI 不参与启动链路 — hook 自启 daemon，状态变化通过 `pr-events.jsonl` 跨 session 推回 AI。完整文档见 `docs/pr-watch/docs-OVERVIEW.md`。
 
 ## v7 主架构（当前）
 
@@ -9,7 +9,7 @@ git push / gh pr create
        ↓ PostToolUse hook (auto-watch-on-push.sh)
 pr-watch-register.sh           writes state-dir/active/<slug>-<pr>.meta
        ↓
-pr-watch-ensure-daemon.sh      single instance via /tmp/pr-automation-daemon.lock
+pr-watch-ensure-daemon.sh      single instance via /tmp/bdc-pr-watch-daemon.lock
        ↓
 pr-watch-daemon.sh             one process polls every PR every 30s
        ↓ append
@@ -131,5 +131,5 @@ python3 tests/fixtures/watch-pr/webhook-server.py
 
 ## 延伸
 
-- **design notes**: see `docs/pr-automation/docs-OVERVIEW.md`.
+- **design notes**: see `docs/pr-watch/docs-OVERVIEW.md`.
 - **branch protection**: `scripts/setup-branch-protection.sh` is deprecated in public BDC; use dry-run output and repository-admin review before applying branch protection changes.

@@ -25,7 +25,7 @@ Host differences are allowed only at the UI or enforcement layer. They must not 
 - execution needs fresh evidence
 - handoff/pickup is explicit and local-first
 - PR watch state is persisted under `.bdc/`
-- release gates scan source, dist, archive, and history
+- release checks scan source, dist, archive, and history
 - unsafe external state changes require explicit approval
 - private data stays out of public artifacts
 

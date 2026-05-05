@@ -4,7 +4,7 @@
 
 set -uo pipefail
 
-LOCK="${PR_WATCH_DAEMON_LOCK:-/tmp/pr-automation-daemon.lock}"
+LOCK="${PR_WATCH_DAEMON_LOCK:-/tmp/bdc-pr-watch-daemon.lock}"
 DAEMON="${PR_WATCH_DAEMON_SCRIPT:-$(dirname "$0")/pr-watch-daemon.sh}"
 LOG="${PR_WATCH_DAEMON_LOG:-/tmp/pr-watch-daemon.log}"
 STATE_DIR="${PR_WATCH_STATE_DIR:-${BDC_HOME:-$HOME/.bdc}/watch-pr-state}"

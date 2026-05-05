@@ -36,6 +36,7 @@ fi
 
 python3 - "$mode" "$load_id" "$root" "$filter" <<'PY'
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -43,7 +44,7 @@ from pathlib import Path
 
 mode, load_id, root_arg, filter_text = sys.argv[1:5]
 root = Path(root_arg).resolve()
-handoff_dir = root / ".bdc" / "handoffs"
+handoff_dir = Path(os.environ.get("BDC_HOME", str(Path.home() / ".bdc"))).expanduser() / "handoff"
 
 def parse_frontmatter(path: Path):
     text = path.read_text(encoding="utf-8")

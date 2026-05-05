@@ -10,7 +10,6 @@ Status values:
 - `missing`: retained capability is not implemented yet.
 - `partial`: some runtime exists but parity is incomplete.
 - `docs_only`: only prose exists, no executable proof.
-- `excluded`: intentionally outside v1/core.
 
 Release is blocked while any retained `release_blocker: yes` row is `missing`, `partial`, or `docs_only`.
 
@@ -79,7 +78,7 @@ Release is blocked while any retained `release_blocker: yes` row is `missing`, `
 | safety.destructive | Block destructive shell actions. | destructive block | `core/scripts/block-destructive.sh` | `tests/fixtures/safety/destructive.sh` | hook where available, CLI fallback | no real paths | Cursor CLI preflight | degraded | yes |
 | safety.protected_file_edit | Block direct edits to protected files. | protected file guard | `core/scripts/protect-files.sh` | `tests/fixtures/safety/protected-files.sh` | hook where available, CLI fallback | no private lockfiles | Cursor CLI-assisted | degraded | yes |
 | safety.critical_op | Log critical operations locally. | operation event log | `core/schemas/operation-event.schema.json` | `tests/fixtures/events/operation.jsonl` | all hosts | default gitignored | none | implemented | yes |
-| safety.privacy | Block private and secret leaks. | privacy release gate | `runtime/release-check.sh` | `tests/release-check-negative.sh` | all hosts | private denylist supported | none | implemented | yes |
+| safety.privacy | Block private and secret leaks. | privacy check | `runtime/release-check.sh` | `tests/release-check-negative.sh` | all hosts | private denylist supported | none | implemented | yes |
 | safety.context | Treat external content as data. | context trust | `core/scripts/context-trust-check.sh` | `tests/fixtures/security/prompt-injection.sh` | all hosts | no real web data | none | implemented | yes |
 | safety.browser_boundary | Treat browser/DOM/network text as data. | browser security boundary | `core/scripts/browser-boundary-check.sh` | `tests/fixtures/security/browser-boundary.sh` | all hosts | no browsing traces | none | implemented | yes |
 | safety.prompt | Pass prompts safely through shell. | prompt passing safety | `core/scripts/prompt-passing-check.sh` | `tests/fixtures/shell/prompt-passing.sh` | all hosts | no private prompts | none | implemented | yes |
@@ -92,7 +91,7 @@ Release is blocked while any retained `release_blocker: yes` row is `missing`, `
 | quality.skill_delete | Prevent deleting or zeroing critical skills. | skill delete guard | `core/scripts/skill-delete-guard.sh` | `tests/fixtures/lint/skill-delete.sh` | all hosts | no private skill content | none | implemented | yes |
 | quality.host_projection_hygiene | Keep projections aligned with kernel. | projection hygiene | `core/scripts/host-projection-hygiene.sh` | `tests/fixtures/projection/hygiene.sh` | all hosts | no private projection blocks | none | implemented | yes |
 | quality.local_test_matrix | Prove clean clone local behavior. | local matrix | `tests/local-matrix.sh` | `tests/fixtures/doctor/local-matrix.sh` | all hosts | no private machine assumptions | host availability differs | implemented | yes |
-| quality.hdts_contracts | Cover BDC behavior with deterministic tests. | deterministic BDC tests | `tests/harness-deterministic.sh` | `tests/fixtures/harness/contracts.sh` | all hosts | public fixtures only | optional host tests degraded | implemented | yes |
+| quality.deterministic_contracts | Cover BDC behavior with deterministic tests. | deterministic BDC tests | `tests/harness-deterministic.sh` | `tests/fixtures/harness/contracts.sh` | all hosts | public fixtures only | optional host tests degraded | implemented | yes |
 | quality.health_quick_default | Keep health no-spend by default. | quick doctor | `runtime/doctor.sh` | `tests/fixtures/doctor/quick-no-spend.sh` | all hosts | no private health logs | external modes opt-in | implemented | yes |
 | quality.route_dataset_contract | Validate routing datasets without paid calls. | route dataset contract | `core/scripts/route-dataset-check.py` | `tests/fixtures/routing/dataset-contract.sh` | all hosts | synthetic prompts only | paid eval excluded | implemented | yes |
 | quality.doctor | Check BDC health. | doctor | `runtime/doctor.sh` | `tests/fixtures/doctor/quick-no-spend.sh` | all hosts | no private paths in output | none | implemented | yes |
@@ -109,14 +108,4 @@ Release is blocked while any retained `release_blocker: yes` row is `missing`, `
 | install.project | Install project runtime. | project installer | `install.sh` | `tests/install.sh` | all hosts | no host secrets copied | project scope default; user/global link requires explicit flag | implemented | yes |
 | release.private_inventory | Reconcile private inventory before release. | private inventory reconcile | `tests/private-inventory-reconcile.sh` | `tests/fixtures/parity/private-inventory.md` | maintainer only | private inventory never committed | none | implemented | yes |
 | release.parity_matrix | Fail release on missing retained parity. | parity matrix gate | `tests/parity-matrix.sh` | `docs/capability-matrix.md` | all hosts | public-safe matrix only | none | implemented | yes |
-| release.e2b_validation | Validate release in e2b sandboxes. | e2b maintainer gate | `tests/e2b/run-all.sh` | `tests/e2b/manifest.json` | maintainer only | no user dependency | not core feature | implemented | yes |
 | release.artifact_scan | Scan source, dist, archive, and history. | release artifact scan | `tests/release-artifact-scan.sh` | `tests/fixtures/privacy/denylist.txt` | all hosts | private denylist supported | none | implemented | yes |
-| excluded.private_owner_automation | Owner rejected private owner-specific automation workflows. | excluded |  |  | all hosts | do not include private workflow names | excluded by owner | excluded | no |
-| excluded.e2b_core | Owner rejected e2b as core feature. | excluded core adapter |  |  | all hosts | maintainer validation only | excluded by owner | excluded | no |
-| excluded.vm_core | Owner rejected VM sandbox core feature. | excluded |  |  | all hosts | no system-level adapter | excluded by owner | excluded | no |
-| excluded.contributor_skill_generator | Owner rejected contributor skill generator. | excluded |  |  | all hosts | no contributor generator | excluded by owner | excluded | no |
-| excluded.domain_plugins | Owner rejected media/domain plugins. | excluded |  |  | all hosts | no private domain workflows | excluded by owner | excluded | no |
-| excluded.daily_content_summary | Owner rejected daily content summary workflows. | excluded |  |  | all hosts | no content-summary data | excluded by owner | excluded | no |
-| excluded.paid_route_eval | Owner rejected paid route/eval regression as v1 blocker. | excluded |  |  | all hosts | deterministic fixtures allowed | excluded by owner | excluded | no |
-| excluded.lesson_crystallization | Owner rejected session-end lesson crystallization for v1. | excluded |  |  | all hosts | no lesson promotion loop | excluded by owner | excluded | no |
-| excluded.global_status_usage_cost | Owner rejected global statusline, usage, and cost surface. | excluded |  |  | all hosts | no usage logs | excluded by owner | excluded | no |

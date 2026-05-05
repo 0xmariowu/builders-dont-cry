@@ -39,7 +39,7 @@ if not git_root:
     sys.exit(2)
 
 worktree = Path(git_root).resolve()
-anchor_file = worktree / ".git" / "bdc-last-handoff-hash"
+anchor_file = worktree / ".git" / "last-handoff-hash"
 anchor = anchor_file.read_text(encoding="utf-8").strip() if anchor_file.exists() else ""
 commit_range = f"{anchor}..HEAD" if anchor else ""
 

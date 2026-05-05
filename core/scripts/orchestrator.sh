@@ -172,6 +172,10 @@ if [ "$LAST_HEALTH" != "$TODAY" ]; then
   # ── 7. Script path verification ──────────────────────────────────
 
   SETTINGS="${BDC_HOME:-$HOME/.bdc}/settings.json"
+  BDC_PARENT="$(cd "$(dirname "${BDC_HOME:-$HOME/.bdc}")" 2>/dev/null && pwd || true)"
+  if [ -n "$BDC_PARENT" ] && [ -f "$BDC_PARENT/.claude/settings.json" ]; then
+    SETTINGS="$BDC_PARENT/.claude/settings.json"
+  fi
   if [ -f "$SETTINGS" ]; then
     for script in $(grep -oE '[a-zA-Z0-9_./$~-]*\.claude/scripts/[a-zA-Z0-9._-]+' "$SETTINGS" 2>/dev/null | sed "s|\\\$HOME|$HOME|g;s|~|$HOME|g" | sort -u); do
       if [ ! -f "$script" ]; then

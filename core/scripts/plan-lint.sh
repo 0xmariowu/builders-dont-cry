@@ -64,7 +64,20 @@ REQUIRED_SECTIONS=(
   "Open Questions"
 )
 ATOMIC_PLAN_CORE_SCHEMA="atomic-plan-core-v1"
-MODEL_ROUTER_FILE="${MODEL_ROUTER_FILE:-${BDC_HOME:-$HOME/.bdc}/standards/model-router.md}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -z "${MODEL_ROUTER_FILE:-}" ]; then
+  for candidate in \
+    "${BDC_HOME:-$HOME/.bdc}/standards/model-router.md" \
+    "$SCRIPT_DIR/../standards/model-router.md" \
+    "$SCRIPT_DIR/../../core/standards/model-router.md"
+  do
+    if [ -f "$candidate" ]; then
+      MODEL_ROUTER_FILE="$candidate"
+      break
+    fi
+  done
+  MODEL_ROUTER_FILE="${MODEL_ROUTER_FILE:-${BDC_HOME:-$HOME/.bdc}/standards/model-router.md}"
+fi
 
 # ── helpers ────────────────────────────────────────────────────────
 
@@ -406,7 +419,7 @@ background_has_line() {
     /^## Background & Judgment$/ { in_section=1; next }
     /^## / && in_section { exit }
     in_section { print }
-  ' "$plan" | grep -qE "^${wanted}[[:space:]]*$"
+  ' "$plan" | grep -qE "^${wanted}([[:space:]].*)?$"
 }
 
 # check(11) [HARD for atomic-plan-core-v1, SOFT otherwise]:
@@ -740,7 +753,7 @@ mode_self_test() {
 
   # Create a self-contained git repo to use as target_root for fixtures.
   # Self-test must NOT depend on ${BDC_HOME:-$HOME/.bdc} or any external repo existing.
-  # (Found by 2026-04-27 e2b run — Linux sandbox without ${BDC_HOME:-$HOME/.bdc} failed case 1.)
+  # (Found by a Linux release check without ${BDC_HOME:-$HOME/.bdc} available.)
   local TARGET_REPO="$tmp/target-repo"
   mkdir -p "$TARGET_REPO"
   git -C "$TARGET_REPO" init -q

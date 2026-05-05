@@ -49,7 +49,6 @@ Scripts must not print secret values. They may check presence with boolean outpu
 Examples of acceptable references:
 
 - `GITHUB_TOKEN`
-- `E2B_API_KEY`
 - `BDC_PRIVATE_DENYLIST`
 
 Do not paste real values into issues, tests, fixtures, docs, screenshots, or generated examples.

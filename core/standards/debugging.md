@@ -34,7 +34,7 @@ For BDC scripts, prefer:
 - shell self-test
 - fixture test
 - dry-run mode
-- HDTS V-test
+- health baseline V-test
 
 ## Anti-patterns
 

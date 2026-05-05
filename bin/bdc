@@ -113,7 +113,7 @@ case "$cmd" in
     ;;
   init)
     target="${1:-.}"
-    mkdir -p "$target/.bdc/bin" "$target/.bdc/plans" "$target/.bdc/handoffs" \
+    mkdir -p "$target/.bdc/bin" "$target/.bdc/plans" "$target/.bdc/handoff" \
       "$target/.bdc/evidence" "$target/.bdc/events" "$target/.bdc/state"
     if [ ! -e "$target/.bdc/config.yaml" ]; then
       cat > "$target/.bdc/config.yaml" <<'YAML'

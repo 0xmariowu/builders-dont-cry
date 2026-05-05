@@ -12,7 +12,7 @@ printf 'fixture\n' > "$tmp/README.md"
 git -C "$tmp" add README.md
 git -C "$tmp" commit -m "Initial fixture" >/dev/null
 
-"$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Initial Anchor" --force >/dev/null
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Initial Anchor" --force >/dev/null
 
 printf 'committed\n' > "$tmp/committed.txt"
 git -C "$tmp" add committed.txt

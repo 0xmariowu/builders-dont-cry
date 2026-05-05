@@ -1,6 +1,6 @@
-# pr-automation — 完整概览
+# pr-watch automation — 完整概览
 
-> Public BDC location: `docs/pr-automation/` for notes, `core/scripts/` for runtime scripts.
+> Public BDC location: `docs/pr-watch/` for notes, `core/scripts/` for runtime scripts.
 > 当前架构: **v7 (单进程 daemon) + webhook hybrid accelerator (可选)**
 > 触发 / 数据流核心: hook 自启 daemon · jsonl 持久化 · prompt 注入
 
@@ -29,13 +29,13 @@ Claude Code 在写代码、push、开 PR 之后，AI 本身**不会**主动盯 P
 
 ---
 
-## 2. 完整文件清单（绝对路径）
+## 2. Complete Public Layout
 
 ### 2.1 Public BDC layout
 
 ```
 builders-dont-cry/
-├── docs/pr-automation/
+├── docs/pr-watch/
 │   ├── README.md
 │   ├── CHANGELOG.md
 │   └── docs-OVERVIEW.md                          # 本文档
@@ -110,7 +110,7 @@ ${BDC_HOME:-$HOME/.bdc}/skills/watch-pr/SKILL.md
 | `${BDC_HOME:-$HOME/.bdc}/watch-pr-dirty.jsonl` | webhook server 写入的 dirty marker | 持续累积 |
 | `${BDC_HOME:-$HOME/.bdc}/watch-pr-dirty.cursor` | daemon 已消费 byte offset | 每个 tick 更新 |
 | `${BDC_HOME:-$HOME/.bdc}/pr-webhook-deliveries.jsonl` | webhook delivery dedup（id + ts）| 截 10000 条 |
-| `/tmp/pr-automation-daemon.lock` | daemon 单实例锁，pid | daemon 退出时清 |
+| `/tmp/bdc-pr-watch-daemon.lock` | daemon 单实例锁，pid | daemon 退出时清 |
 | `/tmp/watch-pr-<slug>-<pr>.lock` | per-PR lock（pid = daemon pid）| daemon 在 finalize 时删；EXIT 不删（让下次 daemon 接管）|
 | `/tmp/pr-events-flush.lock` | flush 互斥目录 | flush 退出时 rmdir |
 | `/tmp/pr-agent-<slug>-<pr>.lock` | resolve / ci-fix trigger 互斥 | trigger 完成后清 |
@@ -146,8 +146,8 @@ ${BDC_HOME:-$HOME/.bdc}/skills/watch-pr/SKILL.md
 ### 2.6 关联文档 / 历史记录
 
 ```
-docs/pr-automation/README.md
-docs/pr-automation/CHANGELOG.md
+docs/pr-watch/README.md
+docs/pr-watch/CHANGELOG.md
 tests/fixtures/watch-pr/
 ```
 
@@ -201,7 +201,7 @@ PostToolUse hook → auto-watch-on-push.sh
    │   push     → gh pr list --head <branch>
    ├─ register 存在？是 → bash pr-watch-register.sh repo pr trigger
    │                       ↓ 写 active/<slug>-<pr>.meta + bash ensure-daemon
-   │                       ↓ ensure-daemon 检查 /tmp/pr-automation-daemon.lock
+   │                       ↓ ensure-daemon 检查 /tmp/bdc-pr-watch-daemon.lock
    │                         pid 活 → exit 0
    │                         pid 死 → nohup bash pr-watch-daemon.sh & disown
    │   否 → fallback: nohup bash pr-watch-loop.sh repo pr （旧 v5 路径）
@@ -329,7 +329,7 @@ daemon process_pr → maybe_trigger
 | `DAEMON_MAX_TICKS` | 0 (unbounded) | 测试用，到点 daemon 退出 |
 | `PR_AUTOMATION_REPOS` | configured active repos | daemon discover 范围 |
 | `PR_AUTOMATION_GH_USER` | `github-user` | gh pr list --author |
-| `PR_WATCH_DAEMON_LOCK` | `/tmp/pr-automation-daemon.lock` | daemon 单实例锁 |
+| `PR_WATCH_DAEMON_LOCK` | `/tmp/bdc-pr-watch-daemon.lock` | daemon 单实例锁 |
 | `PR_WATCH_STATE_DIR` | `${BDC_HOME:-$HOME/.bdc}/watch-pr-state` | meta / fp / post_merge |
 | `PR_WATCH_LOCK_DIR` | `/tmp` | per-PR lock 目录 |
 | `PR_WATCH_DIRTY_FILE` | `${BDC_HOME:-$HOME/.bdc}/watch-pr-dirty.jsonl` | webhook → daemon 通道 |
@@ -444,10 +444,10 @@ python3 tests/test-webhook-server.py
 bash ${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-ensure-daemon.sh
 
 # 看 daemon 是否在跑
-cat /tmp/pr-automation-daemon.lock && ps -p $(cat /tmp/pr-automation-daemon.lock)
+cat /tmp/bdc-pr-watch-daemon.lock && ps -p $(cat /tmp/bdc-pr-watch-daemon.lock)
 
 # 强制停 daemon
-pid=$(cat /tmp/pr-automation-daemon.lock); [ -n "$pid" ] && kill "$pid"
+pid=$(cat /tmp/bdc-pr-watch-daemon.lock); [ -n "$pid" ] && kill "$pid"
 
 # 还原老笔记本备份后：清掉旧版 daemon-lock（v6/v7 早期路径），避免双 daemon
 rm -f /tmp/pr-watch-daemon.lock      # legacy v7 path, removed in S4

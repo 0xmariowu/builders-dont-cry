@@ -2,6 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SMOKE_TMP="$(mktemp -d)"
+trap 'rm -rf "$SMOKE_TMP"' EXIT
 
 export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-BDC Test}"
 export GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-bdc@example.com}"
@@ -25,7 +27,7 @@ export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
 "$ROOT/tests/fixtures/routing/dataset-contract.sh"
 "$ROOT/tests/fixtures/routing/model-router.sh"
 "$ROOT/tests/fixtures/routing/agent-guard.sh"
-"$ROOT/bin/bdc" step-packet write --plan "$ROOT/tests/fixtures/plans/valid-plan.md" --step F001.S1 --state-dir "$ROOT/.bdc/state" >/dev/null
+"$ROOT/bin/bdc" step-packet write --plan "$ROOT/tests/fixtures/plans/valid-plan.md" --step F001.S1 --state-dir "$SMOKE_TMP/state" >/dev/null
 "$ROOT/tests/execute.sh"
 "$ROOT/tests/fixtures/evidence/completion-claim.sh"
 "$ROOT/tests/fixtures/progress/dashboard-contract.sh"
@@ -84,7 +86,6 @@ export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
 "$ROOT/core/scripts/skill-doc-lint.py"
 "$ROOT/tests/fixtures/projection/shared-anchors.sh"
 "$ROOT/tests/release-artifact-scan.sh"
-"$ROOT/tests/e2b/run-all.sh" --offline
 "$ROOT/bin/bdc" release-check "$ROOT"
 
 printf 'smoke: ok\n'

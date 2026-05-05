@@ -102,8 +102,8 @@ done
 | Operation | Command |
 |-----------|---------|
 | Spawn daemon if not running | `bash ${BDC_HOME:-$HOME/.bdc}/scripts/pr-watch-ensure-daemon.sh` |
-| Check daemon alive | `cat /tmp/pr-automation-daemon.lock; ps -p $(cat /tmp/pr-automation-daemon.lock)` |
-| Stop daemon | `kill $(cat /tmp/pr-automation-daemon.lock)` |
+| Check daemon alive | `cat /tmp/bdc-pr-watch-daemon.lock; ps -p $(cat /tmp/bdc-pr-watch-daemon.lock)` |
+| Stop daemon | `kill $(cat /tmp/bdc-pr-watch-daemon.lock)` |
 | Daemon log | `tail -f /tmp/pr-watch-daemon.log` |
 
 `ensure-daemon` auto-detects daemon-script mtime drift and respawns,
@@ -117,7 +117,7 @@ so a code update is picked up the next time any hook calls into it.
 | `${BDC_HOME:-$HOME/.bdc}/pr-events.cursor` | flush-hook read offset |
 | `${BDC_HOME:-$HOME/.bdc}/watch-pr-state/active/<slug>-<pr>.meta` | Registered PRs |
 | `${BDC_HOME:-$HOME/.bdc}/watch-pr-state/ignored/<slug>-<pr>.json` | User-stopped PRs (persistent across daemon restarts) |
-| `/tmp/pr-automation-daemon.lock` | Daemon single-instance lock |
+| `/tmp/bdc-pr-watch-daemon.lock` | Daemon single-instance lock |
 | `/tmp/watch-pr-<slug>-<pr>.lock` | Per-PR lock (pid = daemon pid) |
 
 To view all historical events for a PR:

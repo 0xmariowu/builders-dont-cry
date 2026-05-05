@@ -58,7 +58,7 @@ if [ "$dry_run" = "1" ]; then
 fi
 
 mkdir -p "$runtime_home/bin" "$runtime_home/plans" "$runtime_home/handoff" \
-  "$runtime_home/handoffs" "$runtime_home/evidence" "$runtime_home/events" \
+  "$runtime_home/evidence" "$runtime_home/events" \
   "$runtime_home/state" "$runtime_home/sessions" "$runtime_home/watch-pr-state"
 
 if [ ! -e "$runtime_home/config.yaml" ]; then

@@ -12,10 +12,10 @@ printf 'fixture\n' > "$tmp/README.md"
 git -C "$tmp" add README.md
 git -C "$tmp" commit -m "Initial fixture" >/dev/null
 
-"$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Startup Resume" --next "Pick up deliberately" >/dev/null
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Startup Resume" --next "Pick up deliberately" >/dev/null
 
-"$ROOT/bin/bdc" startup-resume --root "$tmp" --human >/tmp/bdc-startup-human.out
-"$ROOT/bin/bdc" startup-resume --root "$tmp" >/tmp/bdc-startup-ai.out
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" startup-resume --root "$tmp" --human >/tmp/bdc-startup-human.out
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" startup-resume --root "$tmp" >/tmp/bdc-startup-ai.out
 grep -q "Startup Resume" /tmp/bdc-startup-human.out
 grep -q "handoff" /tmp/bdc-startup-ai.out
 if grep -q "## Last session brief" /tmp/bdc-startup-human.out; then

@@ -1,7 +1,27 @@
 {
-  "schema_version": 1,
+  "AGENTS_fragment": {
+    "deny_read_patterns": [
+      "**/.env",
+      "**/.env.*",
+      "**/secrets/**",
+      "**/*secret*",
+      "**/*credential*",
+      "**/*.pem",
+      "**/*.key",
+      "**/id_rsa",
+      "**/id_ed25519"
+    ],
+    "deny_write_patterns": [
+      "**/.env",
+      "**/.env.*",
+      "**/secrets/**",
+      "**/*secret*",
+      "**/*credential*"
+    ],
+    "secret_rule": "Reference secrets by environment variable name only; never print or write secret values."
+  },
+  "cli_gate": "bdc release-check",
   "host": "codex",
-  "policy": "project-local",
-  "deny": ["auth", "history", "cache", "transcripts", "private-mcp"],
-  "allow": ["repo-read", "repo-write-with-gates", "bdc-runtime"]
+  "kind": "agent-policy-fragment",
+  "schema_version": 1
 }

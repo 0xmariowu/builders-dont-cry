@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-verify.sh [--root <path>] [--verdict APPROVE|REQUEST_CHANGES] [--evidence <text>] [--risk <text>] [--next <text>] [--deep]
+verify.sh [--root <path>] [--verdict APPROVE|REQUEST_CHANGES] [--evidence <text>] [--risk <text>] [--next <text>] [--deep] [--subreport-dir <path>]
 USAGE
 }
 
@@ -13,6 +13,7 @@ evidence=()
 risks=()
 next_action="ship or continue based on verdict"
 deep=0
+subreport_dir=""
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -22,6 +23,7 @@ while [ "$#" -gt 0 ]; do
     --risk) risks+=("$2"); shift 2 ;;
     --next) next_action="$2"; shift 2 ;;
     --deep) deep=1; shift ;;
+    --subreport-dir) subreport_dir="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) printf 'verify: unknown arg: %s\n' "$1" >&2; exit 3 ;;
   esac
@@ -32,7 +34,7 @@ if [ "$verdict" != "APPROVE" ] && [ "$verdict" != "REQUEST_CHANGES" ]; then
   exit 3
 fi
 
-python_args=("$root" "$verdict" "$next_action" "$deep")
+python_args=("$root" "$verdict" "$next_action" "$deep" "$subreport_dir")
 if [ "${#evidence[@]}" -gt 0 ]; then
   python_args+=("${evidence[@]}")
 fi
@@ -54,8 +56,9 @@ root = Path(args[0]).resolve()
 verdict = args[1]
 next_action = args[2]
 deep = args[3] == "1"
+subreport_dir_raw = args[4]
 sep = args.index("--")
-evidence = args[4:sep] or ["manual verification record"]
+evidence = args[5:sep] or ["manual verification record"]
 risks = args[sep + 1:] or []
 
 def git(args):
@@ -93,30 +96,76 @@ record = {
 }
 
 if deep:
-    repo_root = Path(__file__).resolve().parents[2] if "__file__" in globals() else Path.cwd()
-    agents = [
-        ("verify-code-reviewer", "code correctness, regressions, scope drift"),
-        ("verify-test-engineer", "test coverage, weak evidence, missing RED"),
-        ("verify-security-auditor", "security, privacy, secret handling"),
-    ]
-    sub_dir = verdict_dir / "subreports" / path.stem
-    sub_dir.mkdir(parents=True, exist_ok=True)
+    required = {
+        "verify-code-reviewer": {"APPROVE"},
+        "verify-test-engineer": {"SUFFICIENT", "APPROVE"},
+        "verify-security-auditor": {"APPROVE"},
+    }
     subreports = []
-    for name, focus in agents:
+    blockers = []
+    if not subreport_dir_raw:
+        request_dir = verdict_dir / "review-requests" / path.stem
+        request_dir.mkdir(parents=True, exist_ok=True)
+        for name in required:
+            request_path = request_dir / f"{name}.md"
+            request_path.write_text(
+                "\n".join([
+                    f"# {name} review request",
+                    "",
+                    f"Verified HEAD: {head}",
+                    f"Target root: {target_root}",
+                    "",
+                    "Read the matching persona contract, review read-only, and return a JSON subreport.",
+                    "Do not edit files.",
+                    "",
+                ]),
+                encoding="utf-8",
+            )
+        record["deep"] = True
+        record["deep_status"] = "requires_host_subreports"
+        record["review_requests"] = [str(request_dir / f"{name}.md") for name in sorted(required)]
+        record["subreports"] = []
+        record["verdict"] = "REQUEST_CHANGES"
+        risks.append("deep review requested but no host subreports were supplied")
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+        print(path)
+        print(f"Verified HEAD: {head}")
+        print("Verdict: REQUEST_CHANGES")
+        print(f"Deep review requests: {request_dir}")
+        sys.exit(2)
+    sub_dir = Path(subreport_dir_raw).expanduser().resolve()
+    if not sub_dir.is_dir():
+        print(f"verify: --subreport-dir is not a directory: {sub_dir}", file=sys.stderr)
+        sys.exit(3)
+    for name, ok_verdicts in required.items():
         sub_path = sub_dir / f"{name}.json"
-        sub = {
-            "schema_version": 1,
-            "agent": name,
-            "mode": "read-only",
-            "focus": focus,
-            "verified_head": head,
-            "verdict": "APPROVE" if verdict == "APPROVE" else "REQUEST_CHANGES",
-            "findings": [],
-        }
-        sub_path.write_text(json.dumps(sub, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        if not sub_path.is_file():
+            blockers.append(f"missing subreport: {name}")
+            continue
+        try:
+            sub = json.loads(sub_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            blockers.append(f"invalid JSON subreport {name}: {exc}")
+            continue
+        if sub.get("agent") != name:
+            blockers.append(f"subreport agent mismatch: expected {name}, got {sub.get('agent')}")
+        if sub.get("mode") != "read-only":
+            blockers.append(f"subreport not read-only: {name}")
+        sub_verdict = str(sub.get("verdict", "")).upper()
+        if sub_verdict not in ok_verdicts:
+            blockers.append(f"{name} verdict {sub_verdict or '<missing>'}")
+        if str(sub.get("verified_head", head)) != head:
+            blockers.append(f"{name} verified_head mismatch")
         subreports.append(str(sub_path))
+    if blockers:
+        verdict = "REQUEST_CHANGES"
+        risks.extend(blockers)
     record["deep"] = True
+    record["deep_status"] = "subreports_merged"
     record["subreports"] = subreports
+    record["verdict"] = verdict
 else:
     record["deep"] = False
     record["subreports"] = []

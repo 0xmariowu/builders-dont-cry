@@ -2,7 +2,7 @@
 # hook-health-check.sh — Verify hook dependencies and destructive-hook semantics.
 #
 # No args: warning-only dependency check for SessionStart/orchestrator.
-# --self-test: hard-fail semantic checks for settings.json and block-destructive.
+# --self-test: hard-fail semantic checks for Claude settings.json and block-destructive.
 
 set -euo pipefail
 
@@ -12,6 +12,34 @@ warn() {
 
 fail() {
   echo "[Health] FAIL: $*" >&2
+}
+
+resolve_settings_path() {
+  if [ -n "${BDC_SETTINGS:-}" ]; then
+    printf '%s\n' "$BDC_SETTINGS"
+    return 0
+  fi
+
+  local home="${BDC_HOME:-$HOME/.bdc}"
+  local parent
+  parent="$(cd "$(dirname "$home")" 2>/dev/null && pwd || true)"
+
+  if [ -n "$parent" ] && [ -f "$parent/.claude/settings.json" ]; then
+    printf '%s\n' "$parent/.claude/settings.json"
+    return 0
+  fi
+
+  if [ -f "$home/settings.json" ]; then
+    printf '%s\n' "$home/settings.json"
+    return 0
+  fi
+
+  if [ -f "$HOME/.claude/settings.json" ]; then
+    printf '%s\n' "$HOME/.claude/settings.json"
+    return 0
+  fi
+
+  printf '%s\n' "$parent/.claude/settings.json"
 }
 
 check_dependencies_warning_only() {
@@ -67,9 +95,10 @@ check_dependencies_warning_only() {
 }
 
 check_settings_semantics() {
-  local settings="${BDC_HOME:-$HOME/.bdc}/settings.json"
+  local settings
+  settings="$(resolve_settings_path)"
   if [ ! -f "$settings" ]; then
-    fail "settings.json not found"
+    fail "Claude settings.json not found at $settings"
     return 1
   fi
   if ! command -v jq >/dev/null 2>&1; then

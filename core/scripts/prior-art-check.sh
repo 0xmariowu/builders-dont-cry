@@ -40,7 +40,7 @@ if not root.exists():
     print(f"prior-art-check: root does not exist: {root}", file=sys.stderr)
     sys.exit(3)
 
-default_sources = [root / ".bdc" / "handoffs", root / ".bdc" / "plans"]
+default_sources = [root / ".bdc" / "handoff", root / ".bdc" / "plans"]
 all_sources = sources or default_sources
 matches = []
 checked = []

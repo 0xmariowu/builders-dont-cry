@@ -50,7 +50,6 @@ HASHED_FORBIDDEN_TERMS = {
     "39f2ccd563ab3c6a683b33bba406f9631b1a83aad065ce4ab3ace9d8524e8738",
     "ac63fb3ad7abb69bdebaae57cfcb79e373d0e828b55c3309378c270199984e7c",
     "aaef3928cdb8052e107b1f5fb01b60a1e9461a72fbd484f0df71b8553196d0e9",
-    "1a0e2bb496c0f285d9f40beddaca45b99333d0223c5d5f9adfec9d9433e32c64",
     "5bce98f73f3ed0c837f2729ed9509b38ea66a156db7f653356cb6fe37b366e85",
     "aacd54f850d898912e504795e8e955a8640b36175890cbb5ef3adf643cfe98a2",
     "6ae4ccff84dee1adf3753cd7f009cf853aada852e9955122ed7d185745714db4",
@@ -66,8 +65,6 @@ HASHED_FORBIDDEN_TERMS = {
 
 USING_BDC_FORBIDDEN_ROUTE_PATTERNS = [
     r"browser automation",
-    r"cloud sandbox",
-    r"local vm",
     r"media extraction",
     r"knowledge graph",
     r"daily content summary",

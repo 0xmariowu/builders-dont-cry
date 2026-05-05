@@ -24,7 +24,20 @@ tags: security, migration
 Verify tag obligations.
 PLAN
 
-verify_deep="$("$ROOT/bin/bdc" verify --root "$tmp" --deep | sed -n '1p')"
+subreports="$tmp/subreports"
+mkdir -p "$subreports"
+head="$(git -C "$tmp" rev-parse --short HEAD)"
+cat > "$subreports/verify-code-reviewer.json" <<JSON
+{"schema_version":1,"agent":"verify-code-reviewer","mode":"read-only","verified_head":"$head","verdict":"APPROVE","findings":[]}
+JSON
+cat > "$subreports/verify-test-engineer.json" <<JSON
+{"schema_version":1,"agent":"verify-test-engineer","mode":"read-only","verified_head":"$head","verdict":"SUFFICIENT","findings":[]}
+JSON
+cat > "$subreports/verify-security-auditor.json" <<JSON
+{"schema_version":1,"agent":"verify-security-auditor","mode":"read-only","verified_head":"$head","verdict":"APPROVE","findings":[]}
+JSON
+
+verify_deep="$("$ROOT/bin/bdc" verify --root "$tmp" --deep --subreport-dir "$subreports" | sed -n '1p')"
 "$ROOT/bin/bdc" verify-tags --plan "$plan" --verify "$verify_deep" >/tmp/bdc-verify-tags-ok.out
 grep -q "verify-tag-obligations: ok" /tmp/bdc-verify-tags-ok.out
 

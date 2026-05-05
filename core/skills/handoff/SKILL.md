@@ -66,6 +66,8 @@ The `## Last session brief` section is a 9-field YAML block. Per-field sources:
 
   `<start>` comes from § Phase 2.5 (last-handoff-hash). Don't merge entries by path — origin labels carry the meaning, so the same file in committed + staged stays as two rows.
 - **commits**: `git log <start>..HEAD --pretty=format:'%h  %s'`, one entry per commit.
+- **key_decisions**: extract explicit decisions from the session, plan Decision Log, commits, and builder corrections; one bullet per decision, trimmed to one line.
+- **discoveries**: extract insights, mistakes, pitfalls, or useful findings from the session; one bullet per discovery, trimmed to one line.
 - **why_stopped**: AI-inferred one-liner. Prefix value with `inferred: ` so builder can overwrite on review. Best guess based on the conversation's last few turns (planned pause vs blocker vs end-of-task).
 - **next_step**: first `- [ ]` action line from the active plan's currently-executing feature. No active plan → use the first concrete pending item from the session.
 - **open_questions**: only items builder explicitly flagged as questions for the next session. Otherwise empty list `[]`.

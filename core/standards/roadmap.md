@@ -45,4 +45,4 @@ Stop after two accumulated failures and write a handoff. Do not use `/autoloop` 
 
 ## Health
 
-Use `/health` for BDC health. Remote sandbox validation is a maintainer release gate, not a separate user-facing skill.
+Use `/health` for BDC health. Keep user-facing checks local, fast, and reproducible.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pr-webhook-server.py — minimal GitHub webhook receiver.
+"""pr-webhook-server.py — bounded GitHub webhook receiver.
 
 Role in the v7+webhook hybrid: an *accelerator* that nudges the polling
 daemon to refresh a specific PR immediately, so we collapse the worst-case
@@ -256,7 +256,7 @@ class WebhookServer(HTTPServer):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="GitHub webhook receiver for pr-automation")
+    ap = argparse.ArgumentParser(description="GitHub webhook receiver for pr-watch automation")
     ap.add_argument("--host", default=os.environ.get("PR_WEBHOOK_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("PR_WEBHOOK_PORT", "9123")))
     args = ap.parse_args()

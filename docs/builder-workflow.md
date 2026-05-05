@@ -83,7 +83,7 @@ BDC requires:
 - fresh verification for the current HEAD
 - risk summary
 - rollback path
-- privacy release gate for public releases
+- privacy check for public releases
 
 ## 7. Handoff and Pickup
 

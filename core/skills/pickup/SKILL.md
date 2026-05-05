@@ -11,7 +11,7 @@ Claude Code v2.1+ does **not** print SessionStart hook stdout to the user's term
 
 1. **Shell wrapper** (`cc()` function in `~/.zshrc`) — runs `session-resume-prompt.sh --list` synchronously **before** launching `claude`. The boxed table prints in the user's terminal so builder sees the candidates immediately at session start. This is the **human-visible** layer; AI never sees it.
 
-2. **SessionStart hook** (registered in `${BDC_HOME:-$HOME/.bdc}/settings.json`) — runs the same script with no args, which emits **exactly one line** into the AI's context: `💡 N active handoff(s). Latest: <topic> (<project>, <when>). Type /pickup to see the list, or /pickup N to load row N.` No mapping, no row paths, no [FOR AI] instructions. This is the lightweight **awareness** layer — AI knows handoffs exist but does not stand by waiting for a digit input.
+2. **SessionStart hook** (registered in the host's `.claude/settings.json` for Claude Code, with CLI fallback elsewhere) — runs the same script with no args, which emits **exactly one line** into the AI's context: `💡 N active handoff(s). Latest: <topic> (<project>, <when>). Type /pickup to see the list, or /pickup N to load row N.` No mapping, no row paths, no [FOR AI] instructions. This is the lightweight **awareness** layer — AI knows handoffs exist but does not stand by waiting for a digit input.
 
 3. **`/pickup` skill** (this file) — the only path that loads candidate paths into AI context. Triggered by builder typing `/pickup` (with optional argument). The skill itself runs `session-resume-prompt.sh --mapping` to fetch the row → path mapping, then resolves builder's input (digit / keyword) and Reads the chosen handoff file. **Mapping enters context only when builder has explicitly asked to pick up.**
 

@@ -38,8 +38,8 @@ Decide whether the current work is ready to ship. `/ship` is local-first: it doe
    - latest test/lint/health evidence
 3. For BDC changes:
    - default: run or require `/health --quick`
-   - release-grade: require explicit owner approval before `/health --massive`
-   - do not bypass `/health` by directly invoking HDTS internals
+   - broader local confidence: run or require `/health --baseline`
+   - do not bypass `/health` by directly invoking health internals
 4. Apply size and intent gate.
 5. Return GO / NO-GO with rollback or restore plan.
 
@@ -82,7 +82,7 @@ Next action:
 
 - The output includes GO or NO-GO.
 - The output includes evidence, blockers, risks accepted, and rollback / restore plan.
-- BDC work uses `/health --quick` by default and does not call HDTS internals directly.
+- BDC work uses `/health --quick` by default and does not call health baseline internals directly.
 - Non-trivial work either cites a fresh `/verify` verdict for current HEAD or returns `NO-GO`.
 
 ## Red Flags
@@ -103,5 +103,5 @@ Next action:
 
 - Do not treat "tests passed" as "ready to ship". Because: release readiness also needs scope, risk, and rollback judgment.
 - Do not create a PR for local-only BDC work by default. Because: this repo is often operated as a local synced BDC.
-- Do not call HDTS scripts directly from `/ship`. Because: `/health` is the user-facing health entrypoint and owns the health evidence contract.
+- Do not call health baseline scripts directly from `/ship`. Because: `/health` is the user-facing health entrypoint and owns the health evidence contract.
 - Do not re-run code-reviewer, test-engineer, or security-auditor inside `/ship` by default. Because: `/verify` owns quality fan-out; `/ship` owns release judgment.

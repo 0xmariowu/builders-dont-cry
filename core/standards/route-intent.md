@@ -20,7 +20,7 @@ When intent is unclear, prefer `(none)` or ask one concrete clarification. Do no
 | `verify_review` | `/verify` | The user asks for independent review, audit, verification, or reviewer judgment after work exists. | The user asks to implement first. |
 | `ship_release` | `/ship` | The user asks whether completed work is ready to ship/release/publish, or asks for a release gate. | The user asks to build, plan, or just discuss shipping. |
 | `autoloop_approved_plan` | `/autoloop` | The user explicitly asks to automate a loop over an approved plan. | The user only says "keep going" without an approved plan, or the scope includes destructive operations. |
-| `health_check` | `/health` | The user asks to check BDC health, run HDTS health, or test the BDC itself. | The user asks to verify one feature's code result. |
+| `health_check` | `/health` | The user asks to check BDC health, run BDC health baseline, or test the BDC itself. | The user asks to verify one feature's code result. |
 | `handoff_pickup` | `/handoff` or `/pickup` | The user asks to summarize, resume, continue from prior work, or create a handoff. | The user asks to start a new feature. |
 | `escape_directive` | `(none)` direct action | The user says `别走流程`, `直接做`, `简单点`, `不走地图`, or equivalent imperative escape language. | The user asks what those phrases mean or when to use them. |
 | `escape_meta_question` | `(none)` discussion | The user asks to explain, define, compare, or discuss escape phrases or workflow rules. | The user directly instructs the agent to bypass the workflow. |

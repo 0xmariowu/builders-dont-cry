@@ -3,8 +3,8 @@
 **Cry less. Ship more.**
 
 [![smoke](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml/badge.svg)](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
-[![release](https://img.shields.io/github/v/release/0xmariowu/builders-dont-cry)](https://github.com/0xmariowu/builders-dont-cry/releases/latest)
-[![license](https://img.shields.io/github/license/0xmariowu/builders-dont-cry)](LICENSE)
+[![release](https://img.shields.io/badge/release-v0.1.2-blue)](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2)
+[![license](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 把 AI 写出来的代码，变成真的能发布的产品。
 
@@ -12,7 +12,7 @@ Builders Don't Cry（BDC）是一套给独立 AI Builder 用的 agent harness（
 
 你负责意图、判断和验收。AI 负责实现、测试、修复和推进。BDC 负责让 AI 的工作不跑偏，不空口说完成，不把小问题改成大重构。
 
-[English](README.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1) · [安装](#安装) · [下载包](#下载包) · [流程图](#流程图) · [每步用哪些 Skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor)
+[English](README.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2) · [安装](#安装) · [下载包](#下载包) · [流程图](#流程图) · [每步用哪些 Skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor)
 
 ## 为什么需要 BDC
 
@@ -71,12 +71,12 @@ BDC 解决的是 “AI 会写代码” 之后的问题。
 
 ## 安装
 
-当前稳定版：[v0.1.1](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1)。
+当前稳定版：[v0.1.2](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2)。
 
 前置依赖：`git`、`bash`、`python3`、`jq`。GitHub 相关能力还需要 `gh`。
 
 ```bash
-git clone --branch v0.1.1 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.2 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -97,10 +97,10 @@ git clone --branch v0.1.1 --depth 1 https://github.com/0xmariowu/builders-dont-c
 
 | 包 | 适合谁 | 下载 |
 |---|---|---|
-| Claude Code | 需要 Claude Code plugin、commands、skills、agents、hooks、`CLAUDE.md` | [builders-dont-cry-v0.1.1-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-claude-code.tar.gz) |
-| Codex | 需要 Codex skills、projected agents、`AGENTS.md` 和 CLI gates | [builders-dont-cry-v0.1.1-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-codex.tar.gz) |
-| Cursor | 需要 Cursor rules，并复用 BDC CLI gates | [builders-dont-cry-v0.1.1-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-cursor.tar.gz) |
-| Project runtime | 只需要项目级 runtime 包 | [builders-dont-cry-v0.1.1-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-project.tar.gz) |
+| Claude Code | 需要 Claude Code plugin、commands、skills、agents、hooks、`CLAUDE.md` | [builders-dont-cry-v0.1.2-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-claude-code.tar.gz) |
+| Codex | 需要 Codex skills、projected agents、`AGENTS.md` 和 CLI gates | [builders-dont-cry-v0.1.2-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-codex.tar.gz) |
+| Cursor | 需要 Cursor rules，并复用 BDC CLI gates | [builders-dont-cry-v0.1.2-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-cursor.tar.gz) |
+| Project runtime | 只需要项目级 runtime 包 | [builders-dont-cry-v0.1.2-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-project.tar.gz) |
 
 ## 每步用哪些 Skills
 
@@ -135,7 +135,6 @@ BDC 的入口是流程。每个流程背后都有一个 Markdown skill 和一组
 | 安装 Claude hooks | `bdc install-claude-hooks --settings .claude/settings.json` | 自动门禁比靠记忆可靠 |
 | 安装 PR watch 服务 | `bdc pr-watch-service install --root .` | 后台盯 PR，但必须显式确认 |
 | 构建 host 包 | `bdc build-dist` | 一个 core，多 host |
-| 公开发布前扫描 | `bdc release-check` | 隐私是发布门禁 |
 
 ## Skill 的结构
 
@@ -199,63 +198,11 @@ builders-dont-cry/
 │   ├── codex/
 │   └── cursor/
 ├── runtime/                         # doctor, dispatcher, release checks
-├── tests/                           # deterministic local and release gates
-│   └── e2b/                         # maintainer-only remote validation
+├── tests/                           # deterministic local checks
 ├── docs/
 │   ├── brand-story.md
 │   ├── builder-workflow.md
 │   ├── capability-matrix.md
-│   ├── compatibility.md
-│   └── privacy-release-gate.md
+│   └── compatibility.md
 └── .github/workflows/smoke.yml
 ```
-
-## 当前状态
-
-已发布版本：[v0.1.1](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1)。
-
-BDC 已经覆盖公开版保留能力集，当前包含 12 个 retained skills：
-
-- native verification agents
-- persona contracts
-- Claude Code hook install
-- plan lint
-- step packet
-- bounded autoloop
-- execute evidence
-- scope check
-- deep verify fan-out
-- ship freshness gate
-- handoff / pickup / startup resume
-- PR watch automation
-- safety gates
-- release checks
-- Claude Code / Codex / Cursor host projection
-
-`v0.1.1` 发布证据：
-
-- GitHub Actions smoke：[通过](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
-- e2b remote validation：通过
-
-维护者 release gates：
-
-```bash
-bash tests/smoke.sh
-bash tests/parity-matrix.sh --no-missing --no-partial
-bash tests/release-artifact-scan.sh
-bash tests/e2b/run-all.sh --offline
-```
-
-维护者可以设置 `E2B_API_KEY` 后跑真实远端验证：
-
-```bash
-bash tests/e2b/run-all.sh
-```
-
-## 更多文档
-
-- [Brand Story](docs/brand-story.md)
-- [Builder Workflow](docs/builder-workflow.md)
-- [Capability Matrix](docs/capability-matrix.md)
-- [Compatibility](docs/compatibility.md)
-- [Release Definition](docs/release-definition.md)

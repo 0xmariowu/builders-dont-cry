@@ -22,7 +22,7 @@ Browser automation or web-content review should also load `../browser-security-b
 - `/execute`: executes step tags; does not invent new architecture choices inside the atomic window.
 - `/verify`: reviews diff against tags, expected files, and evidence.
 - `/ship`: applies readiness, rollback, size, and intent gates.
-- `/health`: checks BDC health; HDTS remains the backend test suite.
+- `/health`: checks BDC health; the BDC health baseline remains the backend test suite.
 
 ## Always-On Boundary
 

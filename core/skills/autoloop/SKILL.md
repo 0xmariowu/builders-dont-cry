@@ -108,7 +108,7 @@ Autoloop:
 | Rationalization | Response |
 |---|---|
 | "The plan is probably approved because it exists." | Do not assume. Incident: `standards/debugging.md` 2026-04-04 records written rules being ignored until hard gates enforced them; approval must be explicit. |
-| "One more retry might fix it." | Stop after the budget. Incident: `${BDC_HOME:-$HOME/.bdc}/handoff/skill-sandbox-test-suite.md` shows HDTS scale and spend-sensitive massive runs require durable handoff state instead of unbounded continuation. |
+| "One more retry might fix it." | Stop after the budget. Incident: large health baseline runs require durable handoff state instead of unbounded continuation. |
 
 ## References
 

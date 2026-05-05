@@ -23,7 +23,7 @@ Each invocation:
 3. Look up `<role>` in `${BDC_HOME:-$HOME/.bdc}/standards/model-router.md` and dispatch accordingly
 4. Run the verify command to collect evidence
 5. Pass → commit → change `- [ ]` to `- [x]` in the plan → move to the next Step
-6. Fail → root cause (CLAUDE.md § Debugging) → retry once with the same role → if still failing, escalate to Opus or report to builder
+6. Fail → root cause (`${BDC_HOME:-$HOME/.bdc}/standards/debugging.md`) → retry once with the same role → if still failing, escalate to Opus or report to builder
 
 ## Iron Law
 
@@ -128,7 +128,7 @@ Do not invent new tags during execution. Because: tags are plan-time contracts.
    d. Write evidence: `bash ${BDC_HOME:-$HOME/.bdc}/scripts/evidence.sh write --event verify_finished --packet <packet> --field "exit_code=$?"`
 7. **Stopwatch end**: run `date +%s` again, subtract the start epoch, format as `XmYs` (e.g. 138 → `2m18s`), TaskUpdate the subject's `<duration>` field with this value
 8. exit 0 + expected output → fill `<result>` = `通过`, TaskUpdate subject + flip status to completed → next step
-   otherwise → fill `<result>` = `失败`, root cause (CLAUDE.md § Debugging) → retry once with same role (mark `⚠ 重试 1 次`)
+   otherwise → fill `<result>` = `失败`, root cause (`${BDC_HOME:-$HOME/.bdc}/standards/debugging.md`) → retry once with same role (mark `⚠ 重试 1 次`)
             → still failing → escalate to Opus (mark `⚠ 升级 Opus 4.7`) or report to builder
 9. **Re-echo header**: after every TaskUpdate (status flip OR subject change), echo a fresh chat header line: `` `[N/M · X%]` · 当前 `<step id> <step description>` ``. No silent TaskUpdate — header echo is required pairing.
 10. verify passes → atomic commit (codex's code + plan flip together via commit-commands:commit) → Edit plan to change `- [ ]` to `- [x]`
@@ -204,7 +204,7 @@ CODEX_EOF
 - Format rules: `${BDC_HOME:-$HOME/.bdc}/standards/plan-management.md`
 - Role dispatch: `${BDC_HOME:-$HOME/.bdc}/standards/model-router.md`
 - Codex channels: `${BDC_HOME:-$HOME/.bdc}/standards/model-router.md § Codex three channels`
-- Debug process: `~/CLAUDE.md § Debugging`
+- Debug process: `${BDC_HOME:-$HOME/.bdc}/standards/debugging.md`
 
 ## Verification
 

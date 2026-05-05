@@ -12,7 +12,7 @@
 # Usage: bash pr-resolve-trigger.sh <repo> <pr-number>
 #
 # Env:
-#   RESOLVE_DRY_RUN          1=只写 prompt 不调 codex (default 1, MVP 安全默认)
+#   RESOLVE_DRY_RUN          1=只写 prompt 不调 codex (default 1, safe public default)
 #   RESOLVE_MAX_ATTEMPTS     单 PR 最大处理次数 (default 5)
 #   RESOLVE_LOG_DIR          日志目录 (default ${BDC_HOME:-$HOME/.bdc}/pr-resolve-logs)
 #   PR_EVENTS_FILE           事件 jsonl (default ${BDC_HOME:-$HOME/.bdc}/pr-events.jsonl)

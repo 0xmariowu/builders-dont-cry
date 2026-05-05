@@ -12,14 +12,14 @@ printf 'fixture\n' > "$tmp/README.md"
 git -C "$tmp" add README.md
 git -C "$tmp" commit -m "Initial fixture" >/dev/null
 
-"$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" >/dev/null
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" >/dev/null
 
-if "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" >/tmp/bdc-recency.out 2>/tmp/bdc-recency.err; then
+if BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" >/tmp/bdc-recency.out 2>/tmp/bdc-recency.err; then
   printf 'recency-guard: expected overwrite to fail\n' >&2
   exit 1
 fi
 grep -q "recency guard" /tmp/bdc-recency.err
 
-"$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" --force >/dev/null
+BDC_HOME="$tmp/.bdc" "$ROOT/bin/bdc" handoff write --root "$tmp" --topic "Recency Guard" --force >/dev/null
 
 printf 'handoff-recency-guard: ok\n'

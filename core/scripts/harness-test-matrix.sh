@@ -2,7 +2,7 @@
 # BDC-test-matrix.sh — local deterministic test matrix for the Claude BDC.
 #
 # Default matrix is intentionally local-only:
-#   - no real E2B sandboxes
+#   - no external execution environments
 #   - no paid model calls
 #   - no network-only checks
 #   - no destructive operations
@@ -51,7 +51,6 @@ run_case "skill-zero-delete self-test" bash "$ROOT/scripts/skill-zero-delete-che
 run_case "three-strike self-test" bash "$ROOT/scripts/three-strike-detector.sh" --self-test
 if [ -d "$ROOT/tests" ]; then
   run_case "local matrix" bash "$ROOT/tests/local-matrix.sh"
-  run_case "offline maintainer gate" bash "$ROOT/tests/e2b/run-all.sh" --offline
 fi
 run_case "diff whitespace" git -C "$ROOT" diff --check
 

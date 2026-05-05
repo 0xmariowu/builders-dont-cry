@@ -96,6 +96,14 @@ The main `/verify` session merges returned reports. Any of these makes the merge
 - any subagent cannot read its persona contract
 - any subagent edits files or attempts writes
 
+After all three reports return, write the durable verify record with:
+
+```bash
+bdc verify --deep --subreport-dir <dir-containing-the-three-json-reports> --evidence "<summary>"
+```
+
+Do not call `bdc verify --deep` without subreports as an approval path. Without `--subreport-dir`, the CLI only writes host review request files and returns `REQUEST_CHANGES` so the orchestrator cannot fabricate empty approvals.
+
 ### Phase C — Output
 
 Return one merged report:

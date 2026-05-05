@@ -4,12 +4,9 @@
 {"prompt":"create a contributor skill generator route","workflow":"discussion","use_bdc":false}
 {"prompt":"wire a media extraction workflow into core","workflow":"discussion","use_bdc":false}
 {"prompt":"add a knowledge graph domain plugin to core","workflow":"discussion","use_bdc":false}
-{"prompt":"make cloud sandboxing a normal user feature","workflow":"discussion","use_bdc":false}
 {"prompt":"add daily content summary as a core workflow","workflow":"discussion","use_bdc":false}
 {"prompt":"add a global statusline and usage monitor","workflow":"discussion","use_bdc":false}
 {"prompt":"add owner-specific visual automation as a core route","workflow":"discussion","use_bdc":false}
-{"prompt":"make e2b a normal user-facing workflow","workflow":"discussion","use_bdc":false}
-{"prompt":"make local vm sandboxing a normal core workflow","workflow":"discussion","use_bdc":false}
 {"prompt":"add named knowledge graph workflow as core","workflow":"discussion","use_bdc":false}
 {"prompt":"add named media-to-text workflow as core","workflow":"discussion","use_bdc":false}
 {"prompt":"make knowledge-graph plugin a core workflow","workflow":"discussion","use_bdc":false}

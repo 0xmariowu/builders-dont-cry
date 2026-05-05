@@ -356,7 +356,7 @@ sys.stdout.write("".join(out))
         printf '│\033[92G│\n'
         printf '│  启动 cc 后，在 Claude 提示符里输入：\033[92G│\n'
         printf '│    /pickup N         →  加载第 N 行 (1-8)\033[92G│\n'
-        printf '│    /pickup <关键词>  →  按 topic / project 过滤 (例: /pickup armory)\033[92G│\n'
+        printf '│    /pickup <关键词>  →  按 topic / project 过滤 (例: /pickup launch)\033[92G│\n'
         printf '│    /pickup           →  重新展开本表\033[92G│\n'
         printf '│    (直接打字)        →  忽略 handoff，进干净 session\033[92G│\n'
         printf '│\033[92G│\n'
@@ -364,7 +364,7 @@ sys.stdout.write("".join(out))
         echo "│                                                                                          │"
         echo "│  启动 cc 后，在 Claude 提示符里输入：                                                     │"
         echo "│    /pickup N         →  加载第 N 行 (1-8)                                                │"
-        echo "│    /pickup <关键词>  →  按 topic / project 过滤 (例: /pickup armory)                     │"
+        echo "│    /pickup <关键词>  →  按 topic / project 过滤 (例: /pickup launch)                     │"
         echo "│    /pickup           →  重新展开本表                                                      │"
         echo "│    (直接打字)        →  忽略 handoff，进干净 session                                      │"
         echo "│                                                                                          │"
@@ -425,7 +425,7 @@ list_full_table() {
 }
 
 # `--mapping` mode: emit only the machine-readable mapping block.
-# The /pickup skill calls this to resolve "1" / "armory" → handoff path.
+# The /pickup skill calls this to resolve "1" / "launch" → handoff path.
 list_mapping() {
     local top; top=$(top_candidates)
     [[ -z "$top" ]] && { echo "(no handoffs)"; return 0; }

@@ -98,7 +98,7 @@ The retained core workflows are:
 - `health`
 - `using-bdc`
 
-Excluded capabilities are listed in `docs/exclusions.md` and must not be reintroduced as core behavior without updating that document and the capability matrix.
+Capabilities outside the retained public BDC scope must not be reintroduced as core behavior without maintainer inventory review and capability matrix coverage.
 
 ## Verification
 

@@ -145,7 +145,7 @@ cmd_self_test() {
   # ── Format ──
   # Use [[:space:]] instead of \t — GNU grep -E does not interpret \t as a
   # literal tab (BSD grep on macOS does, masking this bug locally).
-  # Caught by 2026-04-28 e2b run on Linux.
+  # Caught by a Linux release check.
   > "$OPERATIONS_LOG"
   bash "$0" "rm -rf /tmp/foo" "/some/cwd"
   local line

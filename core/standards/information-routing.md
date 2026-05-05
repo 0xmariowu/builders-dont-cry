@@ -29,7 +29,7 @@ Each piece of content is filed according to **"how many machines / how many peop
 |---|---|---|
 | Code / templates / CI / hooks | **Follows project visibility** (L2 or L3) | `{project}/src/...`, `configs/...`, etc. |
 | README / CHANGELOG / CLAUDE.md / CONTRIBUTING | **Follows project visibility** | Project root |
-| Session handoff (HANDOFF) | L1 | `/HANDOFF.md` (project root, gitignored) |
+| Session handoff (HANDOFF) | L0 | `${BDC_HOME:-$HOME/.bdc}/handoff/<topic-slug>.md` |
 | Work plan (thinking-through-how-to-do-it) | L1 | `.bdc/plans/{date}-{topic}.md` (project-local) |
 | Temporary project notes | L1 | `.claude/notes/` or appended to `HANDOFF.md` |
 | Private cross-repo notes | **L0** | `${BDC_HOME:-$HOME/.bdc}/notes/shared/{date}-{topic}.md` |

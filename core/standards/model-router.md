@@ -68,7 +68,7 @@ The `codex:codex-rescue` subagent is a thin forwarder. Its spec leaves `--model`
 | `mcp__codex__codex` (MCP) | `mcp__codex__codex(prompt=..., cwd=..., sandbox="workspace-write")` | **High** — request schema + Codex's returned code / logs / file diff all enter the main session context. 10 KB diff = 10 KB into context. | Medium | Short interactions / need structured JSON return / Codex needs to read the current Claude session context |
 | `codex` interactive TUI | builder runs in terminal manually | N/A (not a Claude invocation) | Medium | builder manual use |
 
-**Rationale** (from `codex --help` + e2b standard §7 experience):
+**Rationale** (from `codex --help` + remote Linux validation experience):
 - Bash tool results return only stdout (default 256K limit), after the command completes. Codex writes files inside the sandbox; stdout may be just one line "done".
 - MCP tool results inject Codex's full JSON response (thinking + diff + file contents) into the main session's tool result message.
 - No token-by-token measurement has been done; if there are doubts after a week, add a measurement pass then.
@@ -157,17 +157,6 @@ mcp__codex__codex(
 | **MCP channel schema error** | Switch to `codex exec` Bash (flatter arguments, less error-prone). |
 
 **Trigger logic**: when Codex fails, first check stderr for 429 (quota exceeded) — if yes, switch to Spark. Other errors (compile failure / test failure) → follow CLAUDE.md § Debugging to find root cause; do not fallback.
-
----
-
-## Placeholders (future expansion)
-
-| Role | Candidate | Status |
-|---|---|---|
-| `coding-fallback` | OpenRouter → DeepSeek / Claude Sonnet | placeholder |
-| `research-private` | Qwen local / Llama 3.3 local | connected (lmstudio MCP) |
-| `cheap-batch` | OpenRouter Haiku / Qwen Flash | placeholder |
-| `eval` | Haiku 4.5 (`claude -p --model claude-haiku-4-5-20251001`) | connected (used for skill trigger eval) |
 
 ---
 

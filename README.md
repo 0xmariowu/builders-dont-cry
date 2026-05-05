@@ -3,8 +3,8 @@
 **Cry less. Ship more.**
 
 [![smoke](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml/badge.svg)](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
-[![release](https://img.shields.io/github/v/release/0xmariowu/builders-dont-cry)](https://github.com/0xmariowu/builders-dont-cry/releases/latest)
-[![license](https://img.shields.io/github/license/0xmariowu/builders-dont-cry)](LICENSE)
+[![release](https://img.shields.io/badge/release-v0.1.2-blue)](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2)
+[![license](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 Turn AI-written code into shippable products.
 
@@ -12,7 +12,7 @@ Builders Don't Cry (BDC) is a proof-driven agent harness for indie AI builders w
 
 You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced, resumable, and ready to ship.
 
-[中文](README.zh-CN.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1) · [Install](#install) · [Downloads](#downloads) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support)
+[中文](README.zh-CN.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2) · [Install](#install) · [Downloads](#downloads) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Host Support](#host-support)
 
 ## Why This Exists
 
@@ -51,12 +51,12 @@ BDC fixes the part after "AI can code."
 
 ## Install
 
-Latest stable release: [v0.1.1](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1).
+Latest stable release: [v0.1.2](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.2).
 
 Prerequisites: `git`, `bash`, `python3`, and `jq`. GitHub features also need `gh`.
 
 ```bash
-git clone --branch v0.1.1 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.2 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -77,10 +77,10 @@ You can install from source with `git clone`, or download a host package from th
 
 | Package | Use when | Download |
 |---|---|---|
-| Claude Code | You want the Claude Code plugin, commands, skills, agents, hooks, and `CLAUDE.md` | [builders-dont-cry-v0.1.1-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-claude-code.tar.gz) |
-| Codex | You want Codex skills, projected agents, `AGENTS.md`, and CLI gates | [builders-dont-cry-v0.1.1-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-codex.tar.gz) |
-| Cursor | You want Cursor rules backed by the shared CLI gates | [builders-dont-cry-v0.1.1-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-cursor.tar.gz) |
-| Project runtime | You want the project-local runtime package | [builders-dont-cry-v0.1.1-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.1/builders-dont-cry-v0.1.1-project.tar.gz) |
+| Claude Code | You want the Claude Code plugin, commands, skills, agents, hooks, and `CLAUDE.md` | [builders-dont-cry-v0.1.2-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-claude-code.tar.gz) |
+| Codex | You want Codex skills, projected agents, `AGENTS.md`, and CLI gates | [builders-dont-cry-v0.1.2-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-codex.tar.gz) |
+| Cursor | You want Cursor rules backed by the shared CLI gates | [builders-dont-cry-v0.1.2-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-cursor.tar.gz) |
+| Project runtime | You want the project-local runtime package | [builders-dont-cry-v0.1.2-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.2/builders-dont-cry-v0.1.2-project.tar.gz) |
 
 ## Workflow Skills
 
@@ -115,7 +115,6 @@ The lifecycle above is the entry path. Under the hood, each stage activates plai
 | Install Claude hooks | `bdc install-claude-hooks --settings .claude/settings.json` | Automatic gates beat manual memory |
 | Install PR watch service | `core/scripts/install-launchd.sh --dry-run` | Background watch requires explicit confirmation |
 | Build host packages | `bdc build-dist` | One core, multiple hosts |
-| Scan before public release | `bdc release-check` | Privacy is a release gate |
 
 ## What BDC Gives You
 
@@ -198,49 +197,11 @@ builders-dont-cry/
 │   ├── codex/
 │   └── cursor/
 ├── runtime/                         # doctor, dispatch, projection, release checks
-├── tests/                           # deterministic local and release gates
-│   └── e2b/                         # maintainer-only remote validation
+├── tests/                           # deterministic local checks
 ├── docs/
 │   ├── brand-story.md
 │   ├── builder-workflow.md
 │   ├── capability-matrix.md
-│   ├── compatibility.md
-│   └── privacy-release-gate.md
+│   └── compatibility.md
 └── .github/workflows/smoke.yml
 ```
-
-## Current Status
-
-Published release: [v0.1.1](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.1).
-
-BDC is parity-complete for the retained public BDC capability set.
-
-The current repo includes 12 retained skills, native verification agents, persona contracts, Claude Code hook install, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
-
-Release evidence for `v0.1.1`:
-
-- GitHub Actions smoke: [passed](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
-- e2b remote validation: passed
-
-Maintainer release gates:
-
-```bash
-bash tests/smoke.sh
-bash tests/parity-matrix.sh --no-missing --no-partial
-bash tests/release-artifact-scan.sh
-bash tests/e2b/run-all.sh --offline
-```
-
-Maintainers can run real e2b validation with `E2B_API_KEY` set:
-
-```bash
-bash tests/e2b/run-all.sh
-```
-
-## More
-
-- [Brand Story](docs/brand-story.md)
-- [Builder Workflow](docs/builder-workflow.md)
-- [Capability Matrix](docs/capability-matrix.md)
-- [Compatibility](docs/compatibility.md)
-- [Release Definition](docs/release-definition.md)

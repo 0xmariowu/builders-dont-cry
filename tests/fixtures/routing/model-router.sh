@@ -25,9 +25,15 @@ tmp = Path(sys.argv[1])
 def read(name):
     return json.loads((tmp / name).read_text(encoding="utf-8"))
 
-assert read("codex-coding.json")["executor"] == "codex/coding"
-assert read("claude-review.json")["executor"] == "claude-code/reviewer"
-assert read("cursor-docs.json")["executor"] == "cursor/cli-fallback"
+codex_coding = read("codex-coding.json")
+assert codex_coding["executor"] == "codex exec -m gpt-5.5 -c model_reasoning_effort=xhigh"
+assert codex_coding["model"] == "gpt-5.5"
+assert codex_coding["family"] == "openai-codex"
+assert codex_coding["display_model"] == "Codex GPT-5.5"
+claude_review = read("claude-review.json")
+assert claude_review["executor"] == "current-claude-code-session-or-review-agent"
+assert claude_review["model"] == "opus-4.7"
+assert read("cursor-docs.json")["executor"] == "cursor-cli-fallback"
 override = read("codex-override.json")
 assert override["executor"] == "codex/high-reasoning"
 assert override["source"] == "config"
