@@ -2,13 +2,17 @@
 
 **Cry less. Ship more.**
 
+[![smoke](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml/badge.svg)](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
+[![release](https://img.shields.io/github/v/release/0xmariowu/builders-dont-cry)](https://github.com/0xmariowu/builders-dont-cry/releases/latest)
+[![license](https://img.shields.io/github/license/0xmariowu/builders-dont-cry)](LICENSE)
+
 把 AI 写出来的代码，变成真的能发布的产品。
 
 Builders Don't Cry（BDC）是一套给独立 AI Builder 用的 agent harness（AI 工作护栏和执行系统）。它不是一堆提示词，也不是某个人的 dotfiles。它把“和 AI 聊需求”之后的研发过程，变成一条有计划、有证据、能接续、能发布的流程。
 
 你负责意图、判断和验收。AI 负责实现、测试、修复和推进。BDC 负责让 AI 的工作不跑偏，不空口说完成，不把小问题改成大重构。
 
-[English](README.md) · [安装](#安装) · [流程图](#流程图) · [每步用哪些-skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor)
+[English](README.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0) · [安装](#安装) · [下载包](#下载包) · [流程图](#流程图) · [每步用哪些 Skills](#每步用哪些-skills) · [核心命令](#核心命令) · [目录结构](#目录结构) · [Claude/Codex/Cursor](#claudecodexcursor)
 
 ## 为什么需要 BDC
 
@@ -67,10 +71,12 @@ BDC 解决的是 “AI 会写代码” 之后的问题。
 
 ## 安装
 
+当前稳定版：[v0.1.0](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0)。
+
 前置依赖：`git`、`bash`、`python3`、`jq`。GitHub 相关能力还需要 `gh`。
 
 ```bash
-git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.0 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -84,6 +90,17 @@ git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 默认是 project scope（只装到当前项目）。它会创建 `.bdc/` 本地运行目录、host projection（给 Claude Code、Codex、Cursor 的规则文件），以及项目级 skills / commands / agents，不会默认创建全局 `bdc` 命令。
 
 如果你用 Claude Code，安装器也会把 BDC 的项目级 hooks 写入 `.claude/settings.json`。只想安装 CLI 和规则文件时，可以加 `--no-claude-hooks`。
+
+## 下载包
+
+你可以直接 `git clone` 安装，也可以从 release 下载对应 host 的包：
+
+| 包 | 适合谁 | 下载 |
+|---|---|---|
+| Claude Code | 需要 Claude Code plugin、commands、skills、agents、hooks、`CLAUDE.md` | [builders-dont-cry-v0.1.0-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-claude-code.tar.gz) |
+| Codex | 需要 Codex skills、projected agents、`AGENTS.md` 和 CLI gates | [builders-dont-cry-v0.1.0-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-codex.tar.gz) |
+| Cursor | 需要 Cursor rules，并复用 BDC CLI gates | [builders-dont-cry-v0.1.0-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-cursor.tar.gz) |
+| Project runtime | 只需要项目级 runtime 包 | [builders-dont-cry-v0.1.0-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-project.tar.gz) |
 
 ## 每步用哪些 Skills
 
@@ -195,7 +212,9 @@ builders-dont-cry/
 
 ## 当前状态
 
-BDC 已经覆盖公开版保留能力集，当前包含 13 个 retained skills：
+已发布版本：[v0.1.0](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0)。
+
+BDC 已经覆盖公开版保留能力集，当前包含 12 个 retained skills：
 
 - native verification agents
 - persona contracts
@@ -213,7 +232,13 @@ BDC 已经覆盖公开版保留能力集，当前包含 13 个 retained skills�
 - release checks
 - Claude Code / Codex / Cursor host projection
 
-本地 release gates：
+`v0.1.0` 发布证据：
+
+- GitHub Actions smoke：[通过](https://github.com/0xmariowu/builders-dont-cry/actions/runs/25355011300)
+- e2b remote validation：通过
+- final commit：`bf6191f011ab0ce197a875b4d024433278ce253e`
+
+维护者 release gates：
 
 ```bash
 bash tests/smoke.sh

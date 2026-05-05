@@ -3,7 +3,7 @@
 Default install:
 
 ```bash
-git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.0 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -45,6 +45,13 @@ User scope:
 ```
 
 Distribution packages:
+
+- Claude Code: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-claude-code.tar.gz>
+- Codex: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-codex.tar.gz>
+- Cursor: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-cursor.tar.gz>
+- Project runtime: <https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-project.tar.gz>
+
+To rebuild them locally:
 
 ```bash
 bdc build-dist

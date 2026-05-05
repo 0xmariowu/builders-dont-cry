@@ -2,13 +2,17 @@
 
 **Cry less. Ship more.**
 
+[![smoke](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml/badge.svg)](https://github.com/0xmariowu/builders-dont-cry/actions/workflows/smoke.yml)
+[![release](https://img.shields.io/github/v/release/0xmariowu/builders-dont-cry)](https://github.com/0xmariowu/builders-dont-cry/releases/latest)
+[![license](https://img.shields.io/github/license/0xmariowu/builders-dont-cry)](LICENSE)
+
 Turn AI-written code into shippable products.
 
 Builders Don't Cry (BDC) is a proof-driven agent harness for indie AI builders who want real products, not fragile demos.
 
 You bring the intent. Agents do the work. BDC keeps the work bounded, evidenced, resumable, and ready to ship.
 
-[中文](README.zh-CN.md) · [Install](#install) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support)
+[中文](README.zh-CN.md) · [Release](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0) · [Install](#install) · [Downloads](#downloads) · [Workflow](#workflow-map) · [Skills](#workflow-skills) · [Commands](#commands) · [Checks](#current-status) · [Host Support](#host-support)
 
 ## Why This Exists
 
@@ -47,10 +51,12 @@ BDC fixes the part after "AI can code."
 
 ## Install
 
+Latest stable release: [v0.1.0](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0).
+
 Prerequisites: `git`, `bash`, `python3`, and `jq`. GitHub features also need `gh`.
 
 ```bash
-git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
+git clone --branch v0.1.0 --depth 1 https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
 ~/.bdc/install.sh --target auto --scope project
 ```
@@ -64,6 +70,17 @@ Then run:
 Default install is project-scoped. It creates `.bdc/` runtime folders, host projection blocks, and project-local skills/commands/agents, but it does not create a global `bdc` command unless you ask for it.
 
 For Claude Code, project install also writes BDC-managed hooks into `.claude/settings.json`. Use `--no-claude-hooks` if you only want the CLI and projection files.
+
+## Downloads
+
+You can install from source with `git clone`, or download a host package from the release:
+
+| Package | Use when | Download |
+|---|---|---|
+| Claude Code | You want the Claude Code plugin, commands, skills, agents, hooks, and `CLAUDE.md` | [builders-dont-cry-v0.1.0-claude-code.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-claude-code.tar.gz) |
+| Codex | You want Codex skills, projected agents, `AGENTS.md`, and CLI gates | [builders-dont-cry-v0.1.0-codex.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-codex.tar.gz) |
+| Cursor | You want Cursor rules backed by the shared CLI gates | [builders-dont-cry-v0.1.0-cursor.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-cursor.tar.gz) |
+| Project runtime | You want the project-local runtime package | [builders-dont-cry-v0.1.0-project.tar.gz](https://github.com/0xmariowu/builders-dont-cry/releases/download/v0.1.0/builders-dont-cry-v0.1.0-project.tar.gz) |
 
 ## Workflow Skills
 
@@ -194,11 +211,19 @@ builders-dont-cry/
 
 ## Current Status
 
+Published release: [v0.1.0](https://github.com/0xmariowu/builders-dont-cry/releases/tag/v0.1.0).
+
 BDC is parity-complete for the retained public BDC capability set.
 
 The current repo includes 12 retained skills, native verification agents, persona contracts, Claude Code hook install, plan lint, step packets, bounded autoloop, execute evidence, scope checks, deep verify fan-out, ship freshness gates, handoff/pickup/startup resume, PR watch automation, safety gates, release checks, host projections, and host plugin dist packages.
 
-Release gates:
+Release evidence for `v0.1.0`:
+
+- GitHub Actions smoke: [passed](https://github.com/0xmariowu/builders-dont-cry/actions/runs/25355011300)
+- e2b remote validation: passed
+- Final commit: `bf6191f011ab0ce197a875b4d024433278ce253e`
+
+Maintainer release gates:
 
 ```bash
 bash tests/smoke.sh
