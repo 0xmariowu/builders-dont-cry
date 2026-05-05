@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -u
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STANDARD="${CROSS_HOST_KERNEL:-$ROOT/standards/cross-host-kernel.md}"
-CLAUDE_FILE="${CLAUDE_KERNEL:-$ROOT/CLAUDE.md}"
-CODEX_FILE="${CODEX_AGENTS:-$HOME/.codex/AGENTS.md}"
+CORE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$CORE_ROOT/.." && pwd)"
+STANDARD="${CROSS_HOST_KERNEL:-$CORE_ROOT/standards/cross-host-kernel.md}"
+CLAUDE_FILE="${CLAUDE_KERNEL:-$REPO_ROOT/adapters/claude-code/CLAUDE.md}"
+CODEX_FILE="${CODEX_AGENTS:-$REPO_ROOT/adapters/codex/AGENTS.md}"
 
 usage() {
   cat <<'EOF'
