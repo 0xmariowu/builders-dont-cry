@@ -28,6 +28,13 @@ else
   printf 'warn git missing\n'
 fi
 
+if command -v jq >/dev/null 2>&1; then
+  printf 'ok   jq available\n'
+else
+  printf 'fail jq missing; install jq before using BDC runtime gates\n'
+  status=1
+fi
+
 if command -v gh >/dev/null 2>&1; then
   printf 'ok   gh available\n'
 else

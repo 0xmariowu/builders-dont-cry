@@ -35,6 +35,29 @@ def run_or_fail(sandbox, command: str, timeout: int = 600) -> None:
         raise SystemExit(result.exit_code)
 
 
+def ensure_remote_deps(sandbox) -> None:
+    install = """
+set -e
+if command -v jq >/dev/null 2>&1; then
+  exit 0
+fi
+if command -v apt-get >/dev/null 2>&1; then
+  if [ "$(id -u)" = "0" ]; then
+    apt-get update >/dev/null && apt-get install -y jq >/dev/null
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo apt-get update >/dev/null && sudo apt-get install -y jq >/dev/null
+  else
+    echo "jq missing and sudo unavailable" >&2
+    exit 1
+  fi
+else
+  echo "jq missing and apt-get unavailable" >&2
+  exit 1
+fi
+"""
+    run_or_fail(sandbox, install, timeout=300)
+
+
 def main() -> int:
     if not os.environ.get("E2B_API_KEY"):
         print("e2b-remote: E2B_API_KEY is required", file=sys.stderr)
@@ -48,6 +71,7 @@ def main() -> int:
         sandbox.files.write("/tmp/bdc.tar.gz", archive)
         sandbox.commands.run("rm -rf /tmp/bdc && mkdir -p /tmp/bdc", timeout=60)
         run_or_fail(sandbox, "tar -xzf /tmp/bdc.tar.gz -C /tmp/bdc", timeout=120)
+        ensure_remote_deps(sandbox)
         run_or_fail(sandbox, "git config --global user.email bdc@example.com && git config --global user.name 'BDC E2B'", timeout=60)
         run_or_fail(sandbox, "git init && git add . && git commit -m 'E2B release fixture'", timeout=180)
         run_or_fail(sandbox, "bash tests/local-matrix.sh", timeout=300)

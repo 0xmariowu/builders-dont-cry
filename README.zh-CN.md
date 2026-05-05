@@ -67,6 +67,8 @@ BDC 解决的是 “AI 会写代码” 之后的问题。
 
 ## 安装
 
+前置依赖：`git`、`bash`、`python3`、`jq`。GitHub 相关能力还需要 `gh`。
+
 ```bash
 git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run

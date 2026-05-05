@@ -44,8 +44,7 @@ if [ "$#" -gt 0 ]; then
     workflow="ship"
     skills_json='["ship","verify"]'
   fi
-  jq -nc --arg workflow "$workflow" --argjson skills "$skills_json" \
-    '{workflow:$workflow, skills:$skills}'
+  printf '{"workflow":"%s","skills":%s}\n' "$workflow" "$skills_json"
   exit 0
 fi
 

@@ -47,6 +47,8 @@ BDC fixes the part after "AI can code."
 
 ## Install
 
+Prerequisites: `git`, `bash`, `python3`, and `jq`. GitHub features also need `gh`.
+
 ```bash
 git clone https://github.com/0xmariowu/builders-dont-cry ~/.bdc
 ~/.bdc/install.sh --target auto --scope project --dry-run
