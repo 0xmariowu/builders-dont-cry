@@ -168,7 +168,7 @@ fi
 cat > "$out/claude-code/.claude-plugin/plugin.json" <<'JSON'
 {
   "name": "builders-dont-cry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Proof-driven agent harness for indie AI builders.",
   "author": {
     "name": "Builders Don't Cry"
@@ -277,7 +277,7 @@ JSON
 cat > "$out/codex/.codex-plugin/plugin.json" <<'JSON'
 {
   "name": "builders-dont-cry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Proof-driven agent harness for indie AI builders.",
   "author": {
     "name": "Builders Don't Cry",
